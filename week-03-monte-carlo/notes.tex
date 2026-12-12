@@ -53,18 +53,20 @@ $\Ret^{(1)},\dots,\Ret^{(N)}$ obtained from $N$ independent episodes converges
 to $V^\Policy(s_0)$. That is Monte Carlo policy evaluation in one sentence.
 
 \begin{intuition}
-Monte Carlo methods trade \emph{model knowledge} for \emph{samples}. They are
-the dynamical-systems equivalent of estimating $\pi$ by throwing darts: noisy,
-embarrassingly parallel, and convergent at rate $1/\sqrt{N}$ rather than
-$\Disc^k$. The variance penalty is real; the modelling freedom is enormous.
+A simulated trip gives one return, just as a dart gives one observation in an
+area estimate. With independent returns of finite variance $\sigma^2$, the
+standard deviation of their mean is $\sigma/\sqrt N$. Four times the number
+of trips halves that sampling uncertainty. Last week's $\Disc^k$ instead
+bounds how a discounted Bellman contraction propagates initial error through
+$k$ exact sweeps. A sweep uses the model at every state; a trip samples a path.
 \end{intuition}
 
-\paragraph{Why MC and not TD?} TD methods (Week 4) combine the Bellman
-recursion with sampling and so reduce variance \emph{at the cost of bias} (the
-TD target uses an old, biased value estimate). MC keeps the full episodic
-return; it is unbiased but high variance. For tasks with short episodes and
-sparse terminal rewards (e.g.\ Blackjack, or the recruitment funnel later in
-this lecture) MC is often the cleaner choice.
+\paragraph{Why MC or TD?} A complete on-policy return from a state has mean
+$V^\Policy(s)$ when it is integrable. A one-step TD target replaces its future
+tail by a value estimate. An inaccurate estimate can introduce bias, and an
+accurate estimate can remove downstream randomness. The size of either effect
+depends on the task and the estimate. Short episodes make waiting for the
+complete return practical.
 
 \begin{pitfall}
 \textbf{MC and continuing tasks.} For a continuing task, a full episode may never be available. With
@@ -99,7 +101,9 @@ where $M_s$ is the total number of visits, summed over episodes.
 $\hat V_{\mathrm{FV}}$, conditional on at least one contributing episode,
 is an unbiased estimator of $V^\Policy(s)$ for independent episodes under
 a fixed stationary Markov policy and integrable returns;
-$\hat V_{\mathrm{EV}}$ is biased in finite samples but consistent.
+$\hat V_{\mathrm{EV}}$ can have finite-sample bias. It is consistent if the
+expected visit count per episode is positive and finite and the expected
+sum of absolute returns over those visits is finite.
 \end{theorem}
 
 \begin{proof}[Sketch]
@@ -177,8 +181,10 @@ $(\max_{s,a} \Policy/b)^T$; for $T$ large this can blow up exponentially. \qedhe
 \[
 \hat V_{\mathrm{WIS}}(\Policy) = \frac{\sum_i \rho_{\tau_i} \Ret^{(i)}}{\sum_i \rho_{\tau_i}}
 \]
-is \emph{biased} ($\E[\hat V_{\mathrm{WIS}}] \ne V^\Policy$ in finite samples)
-but consistent under coverage and the required integrability assumptions.
+can have finite-sample bias because its denominator is random. It is
+consistent for independent episodes under coverage and integrability of
+the weighted return. If the policies coincide, every weight is one and the
+estimator reduces to the ordinary on-policy mean.
 It is defined only when $\sum_i\rho_{\tau_i}>0$. With nonnegative weights
 and returns bounded in $[L,U]$, the estimate also lies in $[L,U]$.
 \end{theorem}
@@ -191,16 +197,21 @@ The companion teaching guide gives an exact two-action counterexample.
 \end{remark}
 
 \paragraph{Per-decision IS.}
-Trajectory-level $\rho_\tau$ is exponentially bad in $T$. \emph{Per-decision}
-IS noticing that the reward at time $t$ depends only on $A_0,\dots,A_t$:
+A full trajectory weight can grow exponentially with horizon when the policies
+disagree. A prefix suffices for a reward already observed: conditional on the
+history through $R_{t+1},S_{t+1}$, the remaining product of likelihood ratios
+has behaviour-policy expectation one under coverage. This yields
 \[
 \hat V_{\mathrm{PD}}(\Policy) = \frac{1}{N}\sum_i \sum_{t=0}^{T-1}
    \Disc^t \, \rho^{(i)}_{0:t} \, R^{(i)}_{t+1},
 \quad
 \rho_{0:t} = \prod_{k=0}^{t}\frac{\Policy(A_k\mid S_k)}{b(A_k\mid S_k)}.
 \]
-Per-decision IS has the same expectation and (usually) much lower variance.
-See Precup, Sutton, Singh (2000) for the full proof.
+Each prefix-weighted reward has the same expectation as its full-weighted
+counterpart and, when second moments exist, no greater individual variance.
+Covariances among rewards also enter the variance of their sum; there is no
+universal ordering for the complete estimators. See Precup, Sutton and Singh
+(2000) for per-decision weighting.
 
 % =============================================================================
 \chapter{Algorithms}
@@ -386,9 +397,9 @@ Action at each stage is ADVANCE or REJECT. Reward is +1 if the hire
 materialises (only at the terminal stage); 0 otherwise.
 
 \paragraph{Why MC?} Episodes are short (4 transitions max), terminal, and the
-reward signal is fundamentally trajectory-level. There is no value in
-bootstrapping a TD target from a halfway-formed $\hat V$; just take the full
-return.
+only nonzero reward occurs at termination. A complete return gives a direct
+training target after at most four steps. A critic trained across many similar
+histories can also predict the remaining reward before the episode ends.
 
 \paragraph{Off-policy evaluation in production.} The current ATS routing
 policy logs $(x_t, a_t, r_T)$ triples. To compare a candidate policy $\Policy$
@@ -405,8 +416,7 @@ without an A/B test, we use WIS over the logs. Two requirements:
 
 \paragraph{synthetic insurance parallel.} The same scaffold works for synthetic insurance's
 lead-broker matcher with the funnel reinterpreted as: contact attempt $\to$
-quote produced $\to$ policy bound $\to$ renewed. Long horizons + delayed
-rewards give per-decision IS its single most useful application.
+quote produced $\to$ policy bound $\to$ renewed. For intermediate rewards, per-decision IS can omit later action ratios. For a terminal reward alone the final prefix is the whole trajectory, so both weightings use the same ratios.
 \end{matching}
 
 % =============================================================================
@@ -426,8 +436,10 @@ See \texttt{workbook.ipynb}:
         OIS vs WIS.
   \item \textbf{Ex.\ 7 ($\star\star\star$, applied --- matching).}
         Off-policy MC on the recruitment funnel.
-  \item \textbf{Ex.\ 8 ($\star\star$).} Verify the bound
-        $\Var(w\cdot r) \le w_{\max}^2 \E[r^2]$.
+  \item \textbf{Ex.\ 8 ($\star\star$).} Give each observed row mass $1/N$ and verify that its
+        empirical variance of $w_i r_i$ (divisor $N$) is at most
+        $(\max_i w_i)^2 N^{-1}\sum_i r_i^2$. The largest observed weight
+        can fall below the largest possible population weight.
 \end{enumerate}
 
 % =============================================================================

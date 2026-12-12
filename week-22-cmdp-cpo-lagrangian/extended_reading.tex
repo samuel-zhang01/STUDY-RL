@@ -56,6 +56,16 @@ Use the exact one-state budget example to verify signs before neural training. D
 \section*{Statistics reading bridge}
 \textbf{An average-cost budget is different from a tail restriction.} Read expectation and variance with the cost distribution, then distinguish mean, maximum and tail quantities explicitly. Keep CMDP/CPO primary references for constrained-optimization results and the precise conditions behind them.
 
+\paragraph{Two budgets with the same mean.} Shift A always consumes
+one energy unit. Shift B consumes zero or two with equal probability.
+Which plan meets an expected budget of one? Which ever exceeds it?
+
+Both means are one. Their variances are zero and
+$\tfrac12(0-1)^2+\tfrac12(2-1)^2=1$. Only B exceeds one, on half of
+the shifts. A multiplier applied to expected use sees the same cost in
+these two plans. Before changing an optimiser, decide which property
+the budget asks it to preserve.
+
 \textbf{Checked textbook locations:} Siegrist \S~\S~4.1, 4.3, PDF pp.439, 460. \url{https://stats.libretexts.org/@go/page/10158}. These locations support the probability and estimation concepts; the algorithm-specific results remain attributed to the primary readings above. The course source catalog distinguishes the original textbook from its supplied instructor manual and records PDF-viewer pagination.
 
 \end{document}

@@ -15,9 +15,9 @@
 Use this beside [the workbook](workbook.ipynb) and [the notes](notes.tex).
 Read each **Predict** prompt before uncovering the arithmetic.
 
-**Statistics companion:** [A posterior mean is not the observed success fraction](../docs/statistics/08-adaptive-data.md) · [Related foundation](../docs/statistics/03-sampling-uncertainty.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [A posterior mean is not the observed success fraction](#statistics-bridge-a-posterior-mean-is-not-the-observed-success-fraction) · [Adaptive data](../docs/statistics/08-adaptive-data.md) · [Sampling uncertainty](../docs/statistics/03-sampling-uncertainty.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Update one arm mean, explain chosen-action feedback, then distinguish the estimate from uncertainty about its reward law. Leave LinUCB and trajectory OPE for the later route.
+**Start here.** Update one arm mean, explain chosen-action feedback, then distinguish the estimate from uncertainty about its reward law. Leave LinUCB and trajectory OPE for the later route.
 
 ## Learning bridge
 
@@ -75,6 +75,8 @@ You repeatedly choose between stalls whose meal quality is uncertain.
 | Stall's long-run average quality | Unknown mean $\mu_a$ |
 | Your record of visits | Count $N_a$ and estimate $\hat\mu_a$ |
 | Trying a poorly measured stall | Exploration |
+
+Count a meal you would buy again as 1 and any other meal as 0. You have liked 3 of 4 meals at one stall and 13 of 20 at another. The observed averages favour the first stall, 0.75 to 0.65. Suppose tomorrow's meal at the first stall scores 0. Its average becomes $0.75+(0-0.75)/5=0.60$. One meal reverses the ranking because that stall has only five observations. The reward from tomorrow's lunch varies even if you know the stall's mean exactly. More visits help you estimate the mean.
 
 **Limit:** the stationary bandit model assumes the reward law stays fixed.
 A stall getting crowded because you recommend it creates action-dependent

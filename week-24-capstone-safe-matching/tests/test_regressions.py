@@ -3,7 +3,7 @@ import torch
 from project.data import generate_dataset
 from project.offline_iql import iql_pretrain, IQLConfig
 from project.online_ppo_lag import ppo_lag_finetune, PPOLagConfig, expected_parity_gap
-from project.audit import full_audit, demographic_parity_gap
+from project.audit import calibration_curve, full_audit, demographic_parity_gap
 
 
 def test_finetune_preserves_offline_policy_and_supports_excluded_group_feature():
@@ -29,3 +29,10 @@ def test_probability_gap_penalty_has_gradient_toward_parity():
 
 def test_fairness_gap_is_unmeasured_when_a_group_is_absent():
     assert np.isnan(demographic_parity_gap(np.ones(3), np.zeros(3)))
+
+
+def test_empty_relevance_bin_is_undefined():
+    curve = calibration_curve([0.2, 0.2], [0, 1], n_bins=2)
+    assert curve["counts"].tolist() == [2, 0]
+    assert curve["empirical"][0] == 0.5
+    assert np.isnan(curve["empirical"][1])

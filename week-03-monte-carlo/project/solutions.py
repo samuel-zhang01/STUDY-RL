@@ -142,7 +142,7 @@ def exercise_6_compare_is_wis_variance(
     n_trials: int = 200, n_logs: int = 200, seed: int = 0
 ) -> Tuple[float, float]:
     """Run OIS and WIS many times on a tiny bandit; return (var_OIS, var_WIS).
-    WIS should have substantially lower variance."""
+    This compares repeated-trial variances for this bandit and these policies."""
     rng = np.random.default_rng(seed)
     p_b = np.array([0.5, 0.5])  # behaviour
     p_t = np.array([0.9, 0.1])  # target
@@ -161,7 +161,7 @@ def exercise_6_compare_is_wis_variance(
 
 
 # ============================================================================
-# Exercise 7 (★★★, open-ended) — Off-policy MC with per-decision IS on
+# Exercise 7 (★★★, open-ended) — Off-policy MC with whole-trajectory IS on
 # Recruitment MDP
 # ============================================================================
 def exercise_7_offpolicy_recruitment(n_episodes: int = 4000, seed: int = 0
@@ -211,8 +211,20 @@ def exercise_7_offpolicy_recruitment(n_episodes: int = 4000, seed: int = 0
 # ============================================================================
 def exercise_8_is_variance_bound(p_target: np.ndarray, p_logged: np.ndarray,
                                  returns: np.ndarray) -> Tuple[float, float]:
-    """Return (Var[w r] under behaviour, max-weight-squared * E[r^2] upper bound).
-    Verifies the textbook bound Var(IS) <= w_max^2 * E[r^2]."""
-    w = np.asarray(p_target) / np.maximum(np.asarray(p_logged), 1e-12)
-    r = np.asarray(returns, dtype=float)
-    return float(np.var(w * r)), float((w.max() ** 2) * (r ** 2).mean())
+    """Empirical variance (divisor N) and its bound using the largest observed weight.
+
+    The bound applies to the empirical distribution of these rows. A population
+    variance guarantee would require a bound on weights for every possible row.
+    """
+    weights = importance_weights(p_target, p_logged)
+    rewards = np.asarray(returns, dtype=float)
+    if rewards.shape != weights.shape or not np.isfinite(rewards).all():
+        raise ValueError("finite returns must match logged probabilities")
+    with np.errstate(over="ignore", invalid="ignore"):
+        weighted_returns = weights.astype(np.longdouble) * rewards
+        bounded_returns = np.longdouble(weights.max()) * rewards
+        variance = float(np.var(weighted_returns))
+        bound = float(np.mean(bounded_returns ** 2))
+    if not np.isfinite(variance) or not np.isfinite(bound):
+        raise ValueError("empirical variance or bound exceeds the representable range")
+    return variance, bound

@@ -56,6 +56,32 @@ Use [two-step delivery](../learning_projects/two_step.py) for hand arithmetic an
 [the courier game](../learning_projects/courier.py) for a policy that actually
 learns a route. Do not add neural networks until you can inspect a tabular target.
 
+## One delivery decision across the course
+
+**Keep this question in your notebook.** If half the drivers take the longer route, what is one departure worth on average? Let $p$ be the probability of continuing. Count rewards at departure in discounted units. Stopping pays 2 immediately. Continuing pays 0 now and 4 at the next step. With $\gamma=0.9$ and a guaranteed finish, the two possible returns are 2 and 3.6. An individual driver never brings home 2.8. A fleet that splits departures equally earns $(2+3.6)/2=2.8$ on average.
+
+### A map, a receipt and a prediction
+
+[Week 2](../week-02-bellman-dp/teaching_guide.md) can answer from the known map. It distinguishes the value of the specified fleet policy, 2.8, from the best possible value here, 3.6. [Week 3](../week-03-monte-carlo/teaching_guide.md) hides the map and waits for receipts. One completed long trip supplies a sample return of 3.6. [Week 4](../week-04-td-sarsa-q/teaching_guide.md) can update earlier. If the current estimate at the second stop is 3, its one-step target on departure is $0+0.9(3)=2.7$. **What changed?** The receipt and the prediction describe the same trip. The prediction can be wrong before the final receipt arrives. [Week 5](../week-05-dqn/teaching_guide.md) keeps that target structure and shares an estimator across many states, so updating one prediction can move others.
+
+### Choosing a route and evaluating someone else's choices
+
+[Week 7](../week-07-policy-gradients/teaching_guide.md) asks how to shift trips between the routes. Compared with the fleet average, continuing is worth $3.6-2.8=+0.8$ and stopping is worth $2-2.8=-0.8$. In [Week 9](../week-09-ppo/teaching_guide.md), imagine raising $p$ from 0.5 to 0.7. A recorded continue action gets probability ratio $0.7/0.5=1.4$. At a clip width of 0.2, its positive-advantage contribution to the PPO objective flattens at $1.2(0.8)=0.96$. The new fleet’s **expected return** is a different calculation, $0.3(2)+0.7(3.6)=3.12$. One number describes the training incentive on a sampled action. The other answers what the proposed policy would earn in this known world.
+
+In [Week 11](../week-11-contextual-bandits-ope/teaching_guide.md) you inherit four old dispatch slips. The logger randomized independently at each departure with $p=0.25$. Three slips say stop and one says continue. Treat each completed trip’s discounted return as the outcome of its single route choice. To evaluate the **half-and-half** fleet, each stop slip represents $0.5/0.75=2/3$ of a departure and the continue slip represents $0.5/0.25=2$. The weighted mean per logged departure is $[3(2/3)(2)+2(3.6)]/4=2.8$. A different four slips could give a different estimate. In [Week 14](../week-14-offline-rl-1/teaching_guide.md), imagine instead that the logger always stopped. Its slips look identical whether continuing pays 4 at the next step or pays 0. Even infinitely many stop receipts leave the half-and-half answer unresolved. A [return-conditioned policy in Week 15](../week-15-decision-transformer-diffusion/teaching_guide.md) faces the same gap when asked to imitate a trip its dataset never contains.
+
+### Planning with an imperfect map
+
+Now give the planner a forecast: finish pays 4 with probability 0.75 and 0 otherwise. Its predicted value for continuing is $0.9[0.75(4)+0.25(0)]=2.7$. This matches Week 4’s numerical target, for a different reason. There, 3 was a supplied estimate at the next state. Here, 3 is the mean implied by a model that can be checked against fresh trips. If every real trip still finishes, the forecast underestimates the continuing route by 0.9. [Week 16](../week-16-model-based/teaching_guide.md) asks how model error enters a plan. [Week 17](../week-17-exploration-meta/teaching_guide.md) asks what a new exploratory trip can teach you. Recording only trips selected by the planner leaves less evidence about routes it seldom chooses.
+
+### Changing what counts as a good trip
+
+Suppose the dispatcher now earns a point each time a driver *starts* the long route. That score can rise even when every long trip fails. [Week 21](../week-21-reward-hacking-oversight/teaching_guide.md) asks which outcome the score actually measures. Restore the original guaranteed finish and charge **one permit per long departure**. In [Week 22](../week-22-cmdp-cpo-lagrangian/teaching_guide.md), an average permit budget of 0.25 per departure requires $p\leq0.25$. Expected return is $2+1.6p$, so the best feasible policy in this toy continues a quarter of the time and earns 2.4 per departure. A rule forbidding a permit charge on **every individual trip** instead permits only stopping, worth 2. [Week 23](../week-23-safe-exploration-shielding-robust/teaching_guide.md) makes that distinction visible by tracking proposed and executed actions.
+
+[Weeks 24](../week-24-capstone-safe-matching/teaching_guide.md) and [25](../week-25-synthetic-ats-rl-audit/teaching_guide.md) ask what evidence an auditor would need: the dispatch rule, the executed routes, held-out trips, permit charges and the population behind the average. In [Week 26](../week-26-causal-discovery-biological-data/teaching_guide.md), imagine drivers chose routes after seeing a weather forecast omitted from the receipts. If rain changes journey rewards too, a difference in average receipts mixes route choice with weather. The old randomized calculation depended on knowing how choices were made.
+
+**Try the transfer.** Set the discount to 0.4 and keep the guaranteed finish. Predict the best route before changing the code. Continuing now returns $0.4(4)=1.6$, so the half-and-half policy earns 1.8. The permit-constrained optimum stops on every departure. An upper budget is permission to spend up to the limit, with no requirement to use it all. From the repository root, compare your arithmetic with `python -m learning_projects.two_step --gamma 0.4 --continue-probability 0.5 --stage policy`.
+
 ## Choose a track after the foundation
 
 For the sequential RL track, complete weeks 1–4 first. Then choose the smallest

@@ -21,3 +21,8 @@ def test_shield_refuses_when_every_action_is_unsafe():
 def test_infeasible_cbf_does_not_return_an_unsafe_proposal():
     with pytest.raises(ValueError, match="infeasible"):
         exercise_7(1., h_val=-1., dh_da=0.)
+
+
+def test_tiny_control_coefficient_still_needs_projection():
+    # A small residual in derivative units can imply a large action error.
+    assert exercise_7(0., h_val=-5e-13, dh_da=1e-14) == 50.

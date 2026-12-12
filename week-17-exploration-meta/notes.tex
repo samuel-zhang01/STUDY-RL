@@ -98,21 +98,22 @@ Ecoffet et al.\ 2019: maintain an archive of (state, return) reached so far. Eac
 \section{MAML --- model-agnostic meta-learning}
 
 \begin{definition}[MAML objective]
-Given a distribution $p(\mathcal T)$ over tasks, each task $\mathcal T_i$ providing a loss $\mathcal L_{\mathcal T_i}$ on a parametric model $f_\theta$:
+On each task $i$, use support loss $L_i^S$ to take one adaptation step and query loss $L_i^Q$ to evaluate it. With differentiable losses, fixed step size $\alpha$, and column gradients, the objective is
 \[
-  \min_\theta \E_{\mathcal T_i \sim p(\mathcal T)}\bigl[ \mathcal L_{\mathcal T_i}(\theta - \alpha \nabla_\theta \mathcal L_{\mathcal T_i}(\theta)) \bigr].
+ \min_\theta \E_i[L_i^Q(\theta_i')],\qquad \theta_i'=\theta-\alpha\nabla L_i^S(\theta).
 \]
+Use fresh query data when evaluating a learner that adapts from samples. The project's synthetic bandit instead computes the exact expected loss from the same known arm means at both stages.
 \end{definition}
 
 \begin{theorem}[MAML outer gradient]
-With $\theta_i^\prime = \theta - \alpha \nabla_\theta \mathcal L_{\mathcal T_i}(\theta)$,
+For a twice continuously differentiable support loss, the single-task contribution to the outer gradient is
 \[
-  \nabla_\theta \mathcal L_{\mathcal T_i}(\theta_i^\prime) = \bigl(I - \alpha \nabla^2_\theta \mathcal L_{\mathcal T_i}(\theta)\bigr) \nabla_{\theta_i^\prime} \mathcal L_{\mathcal T_i}(\theta_i^\prime).
+ \nabla_\theta L_i^Q(\theta_i')=\big(I-\alpha\nabla^2 L_i^S(\theta)\big)\nabla_{\theta_i'}L_i^Q(\theta_i').
 \]
 \end{theorem}
 
 \begin{proof}[Derivation]
-Apply the chain rule to $\mathcal L(\theta_i^\prime(\theta))$. The Jacobian $\partial \theta_i^\prime / \partial \theta = I - \alpha \nabla^2 \mathcal L$. Multiplying by the gradient of $\mathcal L$ at $\theta_i^\prime$ yields the formula. The implementation uses \texttt{create\_graph=True} on the inner step so PyTorch retains the Hessian-vector product.
+The chain rule multiplies the query gradient by the transpose of the adaptation Jacobian. That Jacobian is $I-\alpha\nabla^2 L_i^S(\theta)$ and is symmetric under the stated smoothness condition. The implementation uses \texttt{create\_graph=True} on the inner step so PyTorch retains the Hessian-vector product.
 \end{proof}
 
 \textbf{First-order MAML} (FoMAML) drops the Hessian-vector term, approximating $\partial\theta_i^\prime/\partial\theta$ by $I$. Detaching the entire adapted parameter would instead destroy the outer gradient. Whether the approximation matches full MAML is task-dependent.

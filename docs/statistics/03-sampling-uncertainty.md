@@ -60,3 +60,5 @@ This is pseudoreplication. Keep episodes nested inside their training runs when 
 </details>
 
 Next use [Lesson 4](04-intervals-comparisons.md) to turn an SE into a carefully qualified interval and compare two agents on paired independent units.
+
+Four runs have now given you a mean and an estimated standard error. To turn that into an interval, you need a sampling model and an independent unit. [Lesson 4](04-intervals-comparisons.md) shows what changes when two agents share the same test instance.

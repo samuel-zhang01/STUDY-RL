@@ -7,6 +7,8 @@ canonical origin so existing browser-local progress remains accessible.
 notebooks. The October 20 portal revision is based on the existing sanitized
 public history; it does not merge the former private checkout's history.
 
+The [December mathematics review](MATH_REVIEW.md) records worked checks and corrected examples across the course.
+
 ## What belongs where
 
 - The website is the student entry point: instructions, full lessons,

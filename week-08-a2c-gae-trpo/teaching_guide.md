@@ -15,9 +15,9 @@
 Use with [the workbook](workbook.ipynb) and [the notes](notes.tex).
 Keep three ideas separate: the advantage estimate, the update direction, and its size.
 
-**Statistics companion:** [GAE residuals can be strongly correlated](../docs/statistics/02-expectation-variance.md) · [Related foundation](../docs/statistics/05-resampling-dependence.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [GAE residuals can be strongly correlated](#statistics-bridge-gae-residuals-can-be-strongly-correlated) · [Expectation and variance](../docs/statistics/02-expectation-variance.md) · [Resampling and dependence](../docs/statistics/05-resampling-dependence.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Calculate a short GAE recurrence with separate terminal and episode-boundary masks; explain the endpoint bootstrap before tuning lambda.
+**Start here.** Calculate a short GAE recurrence with separate terminal and episode-boundary masks; explain the endpoint bootstrap before tuning lambda.
 
 ## Learning bridge
 
@@ -63,6 +63,10 @@ contribute. Natural gradients and TRPO control changes to action distributions.
 | Giving distant checkpoints less influence | GAE factor $\gamma\lambda$ |
 | Current forecast | Critic $V$ |
 | Limiting how much route-choice frequencies change | Trust region in policy KL |
+
+Use delivery fees for a two-road trip. The critic predicts a discounted return of 2 at departure and 1 at the intermediate junction. The two observed fees are 1 and 2, then the trip ends. With $\gamma=1/2$, the first surprise is $\delta_0=1+(1/2)1-2=-0.5$. The second is $\delta_1=2-1=1$. A driver stopping at the first checkpoint would judge the first action worse than forecast. Including both checkpoint surprises gives $\hat A_0=-0.5+(1/2)\lambda$. At $\lambda=1$ it equals 0: the full discounted fee $1+(1/2)2=2$ exactly matches the departure forecast. At $\lambda=0$ only the first surprise survives.
+
+Zero closes this sum at a genuine terminal state. If a recording stops between junctions while the trip continues, use the critic at the last observed state when bootstrapping. [Week 9](../week-09-ppo/teaching_guide.md) takes the resulting signed estimate as input when changing route-choice probabilities.
 
 **Limit:** trust regions constrain probability distributions under specified state
 weighting. They do not directly certify safe outcomes, and rare states can be

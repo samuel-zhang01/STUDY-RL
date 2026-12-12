@@ -15,9 +15,9 @@
 Use beside [the workbook](workbook.ipynb) and [the notes](notes.tex).
 The main calculation is supervised regression with a deliberately frozen target.
 
-**Statistics companion:** [Evaluation episodes do not replace independent DQN training runs](../docs/statistics/03-sampling-uncertainty.md) · [Related foundation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Evaluation episodes do not replace independent DQN training runs](#statistics-bridge-evaluation-episodes-do-not-replace-independent-dqn-training-runs) · [Sampling uncertainty](../docs/statistics/03-sampling-uncertainty.md) · [Regression and validation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Inspect the chosen-action Q shape, terminal target and target-network update, then run a small frozen-policy evaluation separately from training loss.
+**Start here.** Inspect the chosen-action Q shape, terminal target and target-network update, then run a small frozen-policy evaluation separately from training loss.
 
 ## Learning bridge
 
@@ -66,10 +66,9 @@ Week 06 will change target selection, replay sampling, and the network head.
 | Revising the answer sheet | Hard copy or Polyak update |
 | Error on a chosen exercise | TD error |
 
-Holding the answer sheet fixed briefly gives the student a stable regression target.
-**Limit:** the sheet is produced from the student's own estimates, not an oracle.
-A frozen target can be wrong, and replay data can cover the state space poorly.
-Neither mechanism proves neural Q-learning will converge.
+A replay card records a reward of 1 and a nonterminal next state with two possible actions. The answer sheet puts their returns at 2 and 4. For $\gamma=1/2$, the DQN target written on the card is $1+(1/2)4=3$. If the student's prediction for the *recorded* action is 1.5, its target-minus-prediction error is 1.5. Updating shared weights can change the student's rankings at other states. The card still grades against 3 until the target network changes.
+
+**Who wrote the sheet?** An earlier copy of the student. Keeping it fixed makes a target reproducible for the same transition between copies. An optimistic estimate can stay optimistic for that entire period. In [Week 6](../week-06-rainbow-bbf/teaching_guide.md), let today's student pick the answer and yesterday's sheet grade *that particular answer*. The same card then has a different target.
 
 ## Derivation: what receives the gradient
 

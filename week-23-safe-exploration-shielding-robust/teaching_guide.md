@@ -15,9 +15,9 @@
 Use with [the notes](notes.tex) and [the workbook](workbook.ipynb).
 The examples distinguish mathematical guarantees from finite empirical checks.
 
-**Statistics companion:** [Small per-decision model error can accumulate over a run](../docs/statistics/01-probability-conditioning.md) · [Related foundation](../docs/statistics/09-statistical-claims.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Small per-decision model error can accumulate over a run](#statistics-bridge-small-per-decision-model-error-can-accumulate-over-a-run) · [Probability and conditioning](../docs/statistics/01-probability-conditioning.md) · [Statistical claims](../docs/statistics/09-statistical-claims.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Trace which actions the model-based shield allows, preserve the terminal backup rule, then challenge the model used by the shield.
+**Start here.** Trace which actions the model-based shield allows, preserve the terminal backup rule, then challenge the model used by the shield.
 
 ## Learning bridge
 
@@ -33,7 +33,7 @@ Only right remains under the stated one-step hazard model. A guarantee for all f
 
 </details>
 
-**Carry it onward:** [The matching capstone](../week-24-capstone-safe-matching/teaching_guide.md) combines learning, evaluation and a cost constraint while keeping their claims separate.
+**Carry it onward:** A filter can also change the probabilities in a log. If a driver proposes left with probability 0.3 and right with 0.7, redirecting every right proposal to left makes the executed probability of left equal to 1. [Week 24](../week-24-capstone-safe-matching/teaching_guide.md) needs the probability of the action whose outcome was recorded.
 
 
 ## Choose your explanation depth
@@ -61,7 +61,7 @@ Minimize $\tfrac12(a-a_\pi)^2$ subject to $ga\ge b$. With $g\ne0$, stationarity 
 
 </details>
 
-**Investigate in Jupyter.** Open [Exercise 7](workbook.ipynb#cell-24), using `exercise_7(a_proposed, h_val, dh_da, alpha)`. Inputs **(−2, 1, 2, 1)** should give **−0.5**; the zero-authority case **(0, −1, 0, 1)** should raise. Then inspect [Exercise 4](workbook.ipynb#cell-15) and `QLearner.update`: execution is shielded but its backup currently maximises all next actions. Give an unsafe next action Q = 10 and a safe one Q = 1; compare unrestricted and masked bootstrap targets. That optimistic value can distort learning even when the shield blocks execution.
+**Investigate in Jupyter.** Open [Exercise 7](workbook.ipynb#cell-24), using `exercise_7(a_proposed, h_val, dh_da, alpha)`. Inputs **(−2, 1, 2, 1)** should give **−0.5**; at **(0, 1, 0, 1)** the zero drift and positive margin admit the proposal. At **(0, −1, 0, 1)** the exercise requests recovery from outside the safe set and raises because there is no control authority. Then inspect [Exercise 4](workbook.ipynb#cell-15) and `QLearner.update`: execution is shielded but its backup currently maximises all next actions. Give an unsafe next action Q = 10 and a safe one Q = 1; compare unrestricted and masked bootstrap targets. That optimistic value can distort learning even when the shield blocks execution.
 
 ## Mechanism at a glance
 
@@ -93,6 +93,10 @@ A train driver proposes a route. An interlock rejects routes that conflict with 
 | Rule “never enter an occupied segment” | Safety property `G not danger` |
 | Routes allowed by the interlock | Safe action set |
 | Controlled stop or designated recovery | Response to an empty feasible set |
+
+Two routes look clear now. One leads around a loop with a safe continuation. The other leads into a siding where the train must move next and the only exit is occupied. A one-step check admits both routes. A check one step further removes the siding first, then removes the switch setting that sends the train there. If stopping in the siding is physically possible and safe, add that action to the model and repeat the check.
+
+If tomorrow's track signal is uncertain, choose a switch setting that works for **every** allowed signal. Finding a different setting after looking at each possible signal assumes the driver knows the future. The order of those two decisions changes which routes qualify.
 
 The guarantee depends on correct track information and an actually available safe action.
 A perfectly implemented interlock can fail if its occupancy sensor is wrong.
@@ -144,26 +148,23 @@ Stopping is only a safe solution if stopping is physically available and modelle
 
 ## Derivation: a one-dimensional barrier projection
 
-For a drift-free continuous system, suppose the barrier constraint at the current state is
-`b a >= −alpha h`, where `h>=0` is the current safety margin, `alpha>0`, and `b` is the
-coefficient of control in the barrier derivative.
-The minimum-change filter solves
+At the current state, write the rate of change of the safety margin as
+$\dot h=d+ba$. Here $d$ is the drift when the controller applies zero action,
+and $b$ measures how much the action can change that rate. For $h\ge0$ and
+$\alpha>0$, require $\dot h\ge-\alpha h$. The closest admissible action solves
 
-$$\min_a\frac12(a-a_0)^2\quad\text{subject to}\quad b a\ge-\alpha h.$$
+$$\min_a\frac12(a-a_0)^2\quad\text{subject to}\quad ba\ge-\alpha h-d.$$
 
-If the proposed `a_0` satisfies the inequality, return it.
-If it violates the inequality and `b≠0`, the nearest feasible action lies on the boundary:
-`a*=−alpha h/b`.
-If `b=0`, the constraint is either satisfied for every action or infeasible for every action.
-With drift, include its contribution on the right-hand side; with actuator limits,
-intersect the half-space with those limits before projecting.
+If the proposed action satisfies the inequality, keep it. Otherwise, for $b\ne0$ and an unrestricted scalar action, the nearest feasible action is on the boundary, $a^*=(-\alpha h-d)/b$. With actuator limits, first intersect this half-line with the available actions.
+
+When $b=0$, the action cannot change the derivative. The test becomes $d\ge-\alpha h$. In the workbook's drift-free case ($d=0$), every action passes at a state with $h\ge0$. At the same state an adverse drift can make the general condition impossible.
 
 ## Worked example 2: the direction of the inequality matters
 
 **Predict.** A controller moving too quickly toward a boundary should be slowed just
 enough to meet the derivative condition.
 
-Let `h=0.2`, `alpha=1`, coefficient `b=−2`, and proposed action `a_0=0.5`.
+Let `h=0.2`, `alpha=1`, drift `d=0`, coefficient `b=−2`, and proposed action `a_0=0.5`.
 
 1. Constraint: `−2a>=−0.2`; dividing by `−2` reverses it, so `a<=0.1`.
 2. Proposed derivative contribution: `−2×0.5=−1`, which violates `−1>=−0.2`.
@@ -173,7 +174,7 @@ Let `h=0.2`, `alpha=1`, coefficient `b=−2`, and proposed action `a_0=0.5`.
 
 **Edge case.** If allowed controls were instead `[0.2,1]`, even the smallest control
 would give `−0.4<−0.2`: no feasible control exists.
-If `b=0` and the required lower bound is `+0.2`, returning the proposed action cannot satisfy it.
+Now remove the control authority by setting `b=0`. With the original zero drift, every action passes because `0 ≥ −0.2`. If a downhill drift instead gives `d=−0.4`, the same positive margin requires `0 × a ≥ −0.2 − (−0.4) = +0.2`. No action can supply that missing rate.
 A continuous-time barrier theorem also needs the inequality to hold along the trajectory;
 a single discrete sample without a discretisation argument is not such a theorem.
 
@@ -220,8 +221,7 @@ Explain why merely checking the next state's danger flag allows a future dead en
 
 Use exercise 3 to inspect how preferences are filtered, including an empty feasible set; the filter
 must report failure instead of returning an unchecked action. In exercise 7, use proposed 0.5,
-h=0.2 and derivative coefficient -2: projection gives 0.1. Then make the coefficient zero with a
-positive required lower bound; the constraint is infeasible. Record that outcome explicitly.
+h=0.2 and derivative coefficient -2: projection gives 0.1. Keep the drift at zero and try a zero control coefficient with `h=0.2`, then with `h=−0.2`. Inside the safe set the proposal passes. Outside it, the requested positive recovery rate is infeasible. Record both outcomes.
 Only after these checks compare finite-rollout violation counts. Zero observed violations and a
 conditional induction proof answer different questions.
 

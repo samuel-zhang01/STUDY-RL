@@ -15,9 +15,9 @@
 Use alongside [the notes](notes.tex) and [the workbook](workbook.ipynb).
 The numerical examples are deliberately simple models of selection and reward design.
 
-**Statistics companion:** [An improved proxy can accompany a worse held-out outcome](../docs/statistics/06-regression-validation.md) · [Related foundation](../docs/statistics/09-statistical-claims.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [An improved proxy can accompany a worse held-out outcome](#statistics-bridge-an-improved-proxy-can-accompany-a-worse-held-out-outcome) · [Regression and validation](../docs/statistics/06-regression-validation.md) · [Statistical claims](../docs/statistics/09-statistical-claims.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Construct a reward-hacking counterexample, name the intended outcome, then evaluate a frozen policy using an independent endpoint rather than the optimized proxy.
+**Start here.** Construct a reward-hacking counterexample, name the intended outcome, then evaluate a frozen policy using an independent endpoint rather than the optimized proxy.
 
 ## Learning bridge
 
@@ -33,7 +33,7 @@ It chooses proxy 10 despite delivering 0. This counterexample calls for a better
 
 </details>
 
-**Carry it onward:** [Constrained RL](../week-22-cmdp-cpo-lagrangian/teaching_guide.md) adds a separately defined cost budget rather than hoping one scalar proxy captures every requirement.
+**Carry it onward:** Independent marking can detect a trade-off. If the course also caps a measurable cost, give the cost a unit and an allowance. [Week 22](../week-22-cmdp-cpo-lagrangian/teaching_guide.md) works out the price an optimiser should assign to one extra unit.
 
 
 ## Choose your explanation depth
@@ -94,6 +94,10 @@ They begin rewarding page count. Students can now increase spacing and repeat pa
 | Choosing the longest essay | Selection/optimisation against the proxy |
 | Repetition and spacing | Strategies exploiting a proxy-quality mismatch |
 | Independent marking | Evaluation outside the optimised signal |
+
+Two essays answer the same prompt. The first uses six pages and earns 4/5 under independent marking. The second uses eight pages and earns 2/5. A longest-essay selector picks the second. Against the first essay, page count rises by two while the independent mark falls by two. Ask what happens if the first writer merely widens the margins. The page counter reacts even when every word stays the same.
+
+There are two experiments here. Selecting among finished essays can amplify a lucky measurement error. Letting writers revise after seeing the scoring rule can change the distribution of the writing itself. Keep the prompt and independent marking procedure fixed when comparing outcomes.
 
 The analogy does not imply optimisation creates an intent to deceive.
 A policy can discover score-increasing patterns without representing the designer's objective.

@@ -23,9 +23,9 @@ lists a virtual October 5, 2026 discussion on learning causal structure across e
 and task-aware enhancement. This bundle teaches public methods; it does not reproduce
 Synlico's proprietary platform or summarize an event recording.
 
-**Statistics companion:** [Repeated measurements do not become independent patients](../docs/statistics/05-resampling-dependence.md) · [Related foundation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Repeated measurements do not become independent patients](#statistics-bridge-repeated-measurements-do-not-become-independent-patients) · [Resampling and dependence](../docs/statistics/05-resampling-dependence.md) · [Regression and validation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Define the causal question and measured adjustment set, calculate the standardized effect, then split patients before fitting enhancement and assess a held-out environment.
+**Start here.** Define the causal question and measured adjustment set, calculate the standardized effect, then split patients before fitting enhancement and assess a held-out environment.
 
 ## Learning bridge
 
@@ -41,7 +41,7 @@ The treated group contains more severe cases with lower baseline outcomes. Apply
 
 </details>
 
-**Carry it onward:** Return to [week 11](../week-11-contextual-bandits-ope/teaching_guide.md): explain which selection probabilities are known by randomized logging and which assumptions a biological observational dataset must supply instead.
+**Carry it onward:** Close the loop with [Week 11](../week-11-contextual-bandits-ope/teaching_guide.md) and [Week 25](../week-25-synthetic-ats-rl-audit/teaching_guide.md). Both used known action probabilities to change the mix of logged decisions. Here you standardised two observed groups to the same mix of measured causes. For a final audit, write down the target population, which action or treatment cells have observations, and what design fact or scientific assumption justifies each comparison. Then say which conclusion would survive an unmeasured common cause.
 
 
 ## Choose your explanation depth
@@ -121,6 +121,10 @@ happens when you set the oven, not merely predict what the photograph looks like
 | Lighting makes the photograph more predictive in one kitchen | Environment-dependent nuisance proxy `S` |
 | Unrecorded humidity affecting several quantities | Latent common cause `U` |
 
+Suppose cooks turn the oven up more often for trays with cold ingredients, which also cook more slowly. A hot-oven group can then look less done even if the higher setting helps within each ingredient-temperature group. To compare settings, imagine preparing duplicate menus for two kitchens. Both menus contain the same proportions of cold and room-temperature trays. Compare doneness within each tray type, then average with those shared proportions. This is the calculation in the severity table below.
+
+The duplicate menus are a thought experiment. From a photograph alone you cannot tell whether the cooks also changed their timing, or whether one kitchen measured doneness differently. Those missing facts are assumptions about comparability and measurement.
+
 The analogy breaks when a kitchen changes the recipe itself: the target mechanism may
 cease to be invariant. Biological tissues can differ in regulation, cell composition, timing,
 and measurement. An environment label is evidence about possible changes, not proof of a
@@ -182,15 +186,14 @@ introduced in [Hernán and Robins](https://miguelhernan.org/whatifbook).
 ## Numerical example 1: confounding reverses a decision
 
 **Teaching fixture, not a patient study.** There are 100 patients in each severity stratum.
-The outcome is a benefit score; larger is better. Each treated patient's improvement is one
-unit. Severe patients happen to have a lower starting score and receive treatment more often.
+The outcome is a benefit score with larger values indicating better outcomes. The two observed groups within each severity stratum differ by one point on average. We observe one outcome per person. An individual improvement would require knowing both outcomes for that same person.
 
-| Stratum | Treated count/mean | Untreated count/mean | Within-stratum effect |
+| Stratum | Treated count/mean | Untreated count/mean | Observed mean difference |
 |---|---|---|---|
 | Mild `C=0` | 20 / 3 | 80 / 2 | `3-2=1` |
 | Severe `C=1` | 80 / 1 | 20 / 0 | `1-0=1` |
 
-**Predict.** Will a pooled treated–untreated difference show the one-unit benefit?
+**Predict.** Will a pooled treated–untreated difference preserve the positive within-stratum difference?
 
 **Calculate.** Treated mean is `(20×3+80×1)/100 = 140/100 = 1.4`.
 Untreated mean is `(80×2+20×0)/100 = 160/100 = 1.6`.

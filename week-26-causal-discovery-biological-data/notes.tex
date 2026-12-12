@@ -230,7 +230,8 @@ framework; the derivation above is supplied explicitly for this course.
 The following counts and scores are teaching fixtures, not medical evidence. There
 are 100 mild and 100 severe patients. In the mild stratum, 20 treated have mean 3 and
 80 untreated have mean 2. In the severe stratum, 80 treated have mean 1 and 20 untreated
-have mean 0. Each within-stratum treatment difference is one.
+have mean 0. Within each stratum the two observed means differ by one.
+No row reveals both potential outcomes for the same person.
 
 Before computing, predict whether the pooled comparison will preserve the sign.
 The treated total score is $20(3)+80(1)=140$, across 100 treated patients.
@@ -242,8 +243,9 @@ The target proportions are $0.5$ and $0.5$, so standardization gives
 0.5(3-2)+0.5(1-0)=1.
 \]
 Using the same target mixture for each treatment arm removes the measured composition
-difference. A target with proportions $(0.8,0.2)$ still has effect one because the
-two stratum effects are identical. If the effects differed, transport to another
+difference. Under the identification assumptions above, this contrast estimates the
+mean causal effect. A target with proportions $(0.8,0.2)$ still gives an adjusted
+contrast of one because both observed stratum differences are identical. If the effects differed, transport to another
 population would change the weighted ATE even if both conditional effects were stable.
 
 If the severe untreated cell is empty, its mean is unavailable. An outcome model could

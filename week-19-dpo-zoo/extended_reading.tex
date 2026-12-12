@@ -77,6 +77,17 @@ For each objective, write a function signature listing label type, reference sco
 \section*{Statistics reading bridge}
 \textbf{A preference probability depends on the label-noise model.} Read conditional expectation and maximum likelihood with an explicit label-noise mechanism. Distinguish fitting observed preferences from identifying latent utility, while keeping the DPO/IPO/ORPO primary sources for their distinct objectives.
 
+\paragraph{Recover a preference from a noisy label.} In an invented
+comparison, a listener independently reverses the intended preference with
+known probability $0.2$. The observed probability of selecting W is $0.62$.
+What latent preference probability fits these data?
+
+Condition on the intended label. With $p=P(\text{intended W})$,
+$0.62=0.8p+0.2(1-p)$, giving $p=0.70$. A second annotator with unknown
+error rate changes the problem: the same observed proportion fits many
+pairs of latent preference and error rate. More labels from that one
+mechanism can reduce sampling noise while leaving the ambiguity intact.
+
 \textbf{Checked textbook locations:} Siegrist \S~\S~2.4, 4.7, 7.3, PDF pp.181, 507, 917. \url{https://stats.libretexts.org/@go/page/10163}. These locations support the probability and estimation concepts; the algorithm-specific results remain attributed to the primary readings above. The course source catalog distinguishes the original textbook from its supplied instructor manual and records PDF-viewer pagination.
 
 \end{document}

@@ -145,6 +145,7 @@ for week in sorted(ROOT.glob('week-*')):
  files=[p for p in week.rglob('*') if p.is_file() and p.suffix in {'.py','.ipynb','.pdf','.tex','.md','.csv','.json','.sty','.bib'} and not any(x in p.parts for x in ['__pycache__','.ipynb_checkpoints']) and '.executed.' not in p.name]
  files += [p for p in (ROOT/'common').rglob('*') if p.is_file() and p.suffix in {'.py','.sty','.bib'} and '__pycache__' not in p.parts]
  files += sorted((ROOT/'docs/statistics').rglob('*.md'))
+ files += [ROOT/name for name in ['docs/LEARNING_PATH.md','learning_projects/__init__.py','learning_projects/two_step.py']]
  files += [ROOT/name for name in ['requirements.txt','requirements-foundations.txt','requirements-extras.txt','conftest.py','LICENSE','docs/ATTRIBUTION.md']]
  # Week 15 deliberately reuses week 14's logger by file path.
  if week.name.startswith('week-15-'):files.append(ROOT/'week-14-offline-rl-1/project/env.py')
@@ -174,6 +175,9 @@ Some exercise cells call reference solutions. Write your own attempt before comp
 Where setup defines REFERENCE_MODE, False routes scaffold checks to your implementation.
 Complete the guarded scaffold, restart, then run all. Other demonstrations stay references.
 Use the teaching guide's Notebook investigation to predict and test a changed input.
+For the example shared across weeks, open docs/LEARNING_PATH.md. From the extracted
+folder, run python -m learning_projects.two_step --continue-probability 0.5 --stage policy.
+Other chapters linked from the reading path are available on the website.
 ''')
  assets.add(name)
 for stale in ASSETS.rglob('*'):

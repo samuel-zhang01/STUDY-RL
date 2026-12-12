@@ -56,6 +56,17 @@ Complete a one-page capstone report: define the eligible population, the probabi
 \section*{Statistics reading bridge}
 \textbf{A small subgroup can dominate uncertainty in a safety audit.} Read interval procedures with each subgroup denominator explicit. Distinguish a zero observed event count from a sufficiently small population rate, and keep the capstone selection and final held-out audit separate.
 
+\paragraph{What does zero observed failures establish?} In a new
+synthetic audit, observe zero failures in twenty independent trials
+with a common failure probability $p$. Which $p$ makes this observation
+have probability $0.05$?
+
+Solve $(1-p)^{20}=0.05$ to obtain $p\approx0.1391$, the exact one-sided
+95\% upper confidence limit for this observation. Reusing each of ten
+decisions twice gives twenty rows but only ten independent trials. With
+zero failures the corresponding limit is $1-0.05^{1/10}\approx0.2589$.
+Count the units the study sampled before quoting a confidence level.
+
 \textbf{Checked textbook locations:} Siegrist \S~8.1, PDF p.960; Ross \S~7.3, PDF p.309. \url{https://stats.libretexts.org/@go/page/10200}. These locations support the probability and estimation concepts; the algorithm-specific results remain attributed to the primary readings above. The course source catalog distinguishes the original textbook from its supplied instructor manual and records PDF-viewer pagination.
 
 \end{document}

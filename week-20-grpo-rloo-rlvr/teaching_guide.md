@@ -19,9 +19,9 @@ All numerical cases below are finite examples whose expectations can be enumerat
 connects DPO to online rewards; its [strict answer verifier](../llm-lab/llm_lab/data.py)
 and [generation evaluation](../llm-lab/llm_lab/evaluate.py) expose format and cutoff failures.
 
-**Statistics companion:** [Zero-sum coefficients do not imply a zero policy gradient](../docs/statistics/02-expectation-variance.md) · [Related foundation](../docs/statistics/05-resampling-dependence.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Zero-sum coefficients do not imply a zero policy gradient](#statistics-bridge-zero-sum-coefficients-do-not-imply-a-zero-policy-gradient) · [Expectation and variance](../docs/statistics/02-expectation-variance.md) · [Resampling and dependence](../docs/statistics/05-resampling-dependence.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Calculate RLOO and GRPO coefficients within one prompt, then multiply them by actual score gradients before comparing estimator variability.
+**Start here.** Calculate RLOO and GRPO coefficients within one prompt, then multiply them by actual score gradients before comparing estimator variability.
 
 ## Learning bridge
 
@@ -37,7 +37,7 @@ The advantages are (1,−1): each reward is compared with the other attempt. The
 
 </details>
 
-**Carry it onward:** [Reward hacking](../week-21-reward-hacking-oversight/teaching_guide.md) tests whether optimizing that signal still improves the intended outcome.
+**Carry it onward:** Suppose all three students learn to pass a mistaken marking rule. The baseline arithmetic remains correct. [Week 21](../week-21-reward-hacking-oversight/teaching_guide.md) asks for a second measure that could reveal what happened to the work itself.
 
 
 ## Choose your explanation depth
@@ -88,7 +88,7 @@ An outcome reward scores a whole completion, even when its coefficient is broadc
 
 ## Analogy: several attempts at the same puzzle
 
-A teacher asks a student to try one puzzle several times, then compares the attempts.
+Hand three students sealed copies of the same puzzle. Each chooses a solution independently, using the same strategy, before anyone sees another student's work.
 
 | Classroom comparison | Mathematical object |
 |---|---|
@@ -98,6 +98,10 @@ A teacher asks a student to try one puzzle several times, then compares the atte
 | Mean of all *other* marks | Leave-one-out baseline `b_i` |
 | Mark minus peer mean | RLOO advantage |
 | Deviation divided by the group's standard deviation | GRPO advantage |
+
+The marks are 1, 1 and 0. For the first student the other two marks average 0.5, so the advantage is $1-0.5=0.5$. The second student also gets 0.5. The third sees a peer mean of 1 and gets −1. If the teacher corrects the first mark, its own peer baseline stays at 0.5. A baseline computed from all three marks would move. This is the independence used in the proof, conditional on the puzzle.
+
+If everyone earns 1, all three advantages vanish. The teacher can still report 100% success. The group comparison measures differences between attempts, while the success rate measures how often the task was solved.
 
 The comparison is within one puzzle; pooling easy and difficult puzzles changes the baseline.
 The analogy's independence matters: copying another attempt or sampling without replacement
@@ -156,7 +160,7 @@ positive coefficient and the others negative coefficients.
 With all rewards `(1,1,1,1)` or `(0,0,0,0)`, the centred numerator is zero:
 all reward advantages are zero. Dividing by epsilon does not create a learning signal.
 A KL term can still update the policy when the verifier advantage is zero.
-At `G=1`, leave-one-out is undefined; the project's zero-centred fallback is not an unbiased RLOO estimator.
+At `G=1` no other response can supply a baseline. The trainer and reference exercise raise `ValueError` on this group.
 
 ## Worked example 2: enumerate the actual gradient, not just reward variance
 

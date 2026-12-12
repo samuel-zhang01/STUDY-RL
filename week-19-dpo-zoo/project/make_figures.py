@@ -62,20 +62,28 @@ def main(seed: int = 0) -> None:
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig_acc.pdf"); plt.close(fig)
 
-    # Figure 4: link-function comparison (the theory plot).
-    x = np.linspace(-3, 3, 200)
+    fig_margin_losses()
+    print(f"figures written to {FIG_DIR}")
+
+
+def fig_margin_losses():
+    use_rl_style()
+    raw_margin = np.linspace(-1.5, 2.5, 201)
+    beta = 0.5
+    logit = beta * raw_margin
     fig, ax = plt.subplots(figsize=(7.0, 3.5))
-    ax.plot(x, np.log1p(np.exp(-x)), label="DPO (logistic)", color=RL_PALETTE["blue"])
-    ax.plot(x, (x - 5.0) ** 2 / 4.0, label="IPO (squared)", color=RL_PALETTE["teal"], ls="--")
-    ax.plot(x, np.maximum(0, 1 - x), label="hinge (Slic-HF)", color=RL_PALETTE["orange"], ls=":")
-    ax.set_xlabel("reward margin")
-    ax.set_ylabel("loss")
-    ax.set_title("Link functions in the Psi-PO family")
+    ax.plot(raw_margin, np.logaddexp(0, -logit), label="DPO",
+            color=RL_PALETTE["blue"])
+    ax.plot(raw_margin, (raw_margin - 1 / (2 * beta)) ** 2, label="IPO",
+            color=RL_PALETTE["teal"], ls="--")
+    ax.plot(raw_margin, np.maximum(0, 1 - logit), label="Illustrative hinge",
+            color=RL_PALETTE["orange"], ls=":")
+    ax.set_xlabel("Raw log-ratio margin h")
+    ax.set_ylabel("Loss on one pair")
+    ax.set_title("How much loss remains at each preference margin?")
     ax.legend()
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig_links.pdf"); plt.close(fig)
-
-    print(f"figures written to {FIG_DIR}")
 
 
 if __name__ == "__main__":

@@ -67,9 +67,11 @@ return indexing, optimiser scale, exploration, and implementation errors.
 \section{Setting and notation}
 We work in a discounted MDP $(\States, \Actions, p, r, \Disc)$ with stochastic policy $\Policy_\theta: \States \to \Delta(\Actions)$, trajectory $\tau = (s_0, a_0, r_0, s_1, a_1, \ldots, s_T)$, return $\Ret(\tau) = \sum_{t=0}^{T-1} \Disc^t r_t$, and trajectory distribution
 \[
-  p_\theta(\tau) \;=\; \rho_0(s_0) \prod_{t=0}^{T-1} \Policy_\theta(a_t \given s_t)\, p(s_{t+1} \given s_t, a_t).
+  p_\theta(\tau) \;=\; \rho_0(s_0) \prod_{t=0}^{T-1} \Policy_\theta(a_t \given s_t)\, p(s_{t+1},r_t \given s_t, a_t).
 \]
-We seek $\theta^\star = \argmax_\theta J(\theta)$ where $J(\theta) = \E_{\tau \sim p_\theta}[\Ret(\tau)]$.
+Here $r_t$ is the reward observed after action $a_t$ (often written
+$R_{t+1}$). The joint kernel accounts for a stochastic reward even when two
+transitions reach the same next state. We seek $\theta^\star = \argmax_\theta J(\theta)$ where $J(\theta) = \E_{\tau \sim p_\theta}[\Ret(\tau)]$.
 
 \begin{definition}[Log-derivative / score-function identity]
 \label{def:logderiv}
@@ -79,7 +81,9 @@ For any parametric density $p_\theta(x)$ with support not depending on $\theta$,
 \]
 \end{definition}
 
-This single algebraic identity is the engine of REINFORCE. The hypothesis ``support does not depend on $\theta$'' is why deterministic policies need a different trick (reparameterisation, week 10).
+REINFORCE uses the score on positive-probability samples. A deterministic
+continuous policy places a point mass at an action that moves with $\theta$.
+Week 10 differentiates such an actor through a critic with respect to its action.
 
 \section{The Policy Gradient Theorem}
 
@@ -107,7 +111,7 @@ Apply Definition~\ref{def:logderiv}:
 \]
 The log-likelihood of a trajectory factors:
 \[
-  \log p_\theta(\tau) = \log \rho_0(s_0) + \sum_{t=0}^{T-1} \log \Policy_\theta(a_t\given s_t) + \sum_{t=0}^{T-1} \log p(s_{t+1}\given s_t,a_t).
+  \log p_\theta(\tau) = \log \rho_0(s_0) + \sum_{t=0}^{T-1} \log \Policy_\theta(a_t\given s_t) + \sum_{t=0}^{T-1} \log p(s_{t+1},r_t\given s_t,a_t).
 \]
 The first and third terms have zero $\theta$-gradient (the dynamics do not depend on $\theta$), so
 \[

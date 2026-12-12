@@ -287,11 +287,13 @@ implications:
 \end{itemize}
 
 \begin{pitfall}
-SimPO's length normalisation can \emph{under-train} short answers.
-If your dataset has very short ideal completions (e.g.\ ``Yes.''
-in QA), SimPO may not push them above longer wrong completions
-strongly enough. Mitigation: cap $\gamma$ small, or mix in an SFT
-NLL term (which is essentially CPO).
+For one pair, let $z$ be the SimPO logit. The derivative of
+$-\log\sigma(z)$ with respect to a chosen token's log probability is
+$-\beta\sigma(-z)/|y_w|$. At the same $z$, each token of a shorter chosen
+answer receives a larger coefficient. Summing those coefficients across
+the answer removes the length factor. The parameter update still depends
+on the token score vectors and on $z$, so length alone cannot tell us
+which answers the model will learn first.
 \end{pitfall}
 
 \section{CPO --- contrastive + SFT, no reference}
@@ -453,15 +455,14 @@ Even infinite data from these annotators estimate the observed-label mechanism, 
 
 
 
-\autoref{fig:loss}, \autoref{fig:margin} and \autoref{fig:acc} show
-the bake-off on the toy preference dataset. All six variants drive
-the pairwise accuracy from chance ($\approx 0.5$) toward $1.0$ in
-80 steps, but they get there along very different trajectories:
-\textbf{IPO} has the smoothest margin growth (its target is finite),
-\textbf{SimPO} ramps fastest in pairwise accuracy (length-normalisation
-provides a strong signal on the highly length-imbalanced toy data),
-and \textbf{ORPO} shows the SFT-anchor effect of falling NLL on
-winners before the contrastive term kicks in.
+Use \autoref{fig:loss}, \autoref{fig:margin} and \autoref{fig:acc} as
+training diagnostics. Each point uses the minibatch sampled at that step.
+The accuracy plot counts strictly positive recorded margins. At initial
+equality with a frozen reference, a reference-relative tie counts as zero.
+A chance accuracy of one half would require a different tie convention
+or a distribution of positive and negative margins. The logger records
+loss, margin and accuracy. Diagnosing whether winner likelihood or loser
+likelihood drove a change requires logging each likelihood separately.
 
 \begin{figure}[ht]
 \centering
@@ -477,7 +478,7 @@ ranking.}
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.95\linewidth]{figs/fig_margin.pdf}
-\caption{Implicit reward margin (chosen minus rejected). Margins have method-specific scales and are not a quality ranking. IPO has a finite isolated-pair target; separable DPO margins can keep growing without improving held-out quality.}
+\caption{Recorded score margin on the sampled training pairs. DPO, IPO and KTO use a reference-relative score. SimPO uses a difference of per-token means before its offset, while the ORPO and CPO diagnostics use a difference of sequence sums. In particular, the ORPO diagnostic is distinct from the log-odds term in its loss. IPO has a finite isolated-pair target; separable DPO margins can keep growing without improving held-out quality.}
 \label{fig:margin}
 \end{figure}
 
@@ -492,9 +493,10 @@ the chosen completion now scores higher than the rejected one.}
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\linewidth]{figs/fig_links.pdf}
-\caption{$\Psi$PO link functions, plotted against the reward
-margin. The sigmoid saturates; the squared loss pins the margin to
-a fixed target; the hinge is piecewise linear.}
+\caption{Per-pair losses on one raw log-ratio margin $h$, with $\beta=0.5$.
+DPO decreases as $h$ grows, IPO reaches its minimum at $h=1$, and the
+illustrative hinge reaches zero at $h=2$. The plotted heights depend on
+the chosen objectives and units.}
 \label{fig:links2}
 \end{figure}
 

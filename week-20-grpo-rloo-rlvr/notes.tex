@@ -143,17 +143,22 @@ and score them, $r_i = r(x, y^{(i)})$. The RLOO advantage is
 \end{definition}
 
 \begin{theorem}[Unbiasedness of RLOO]\label{thm:rloo-unbiased}
-For $G\ge2$ independent on-policy samples from $\pi_\theta$, a parameter-independent reward, and integrable score-weighted rewards, $\E[\hat A_i^{\text{RLOO}} \, s_\theta(y^{(i)})] = \nabla_\theta J(\theta)$.
+Draw a prompt $x$ from a fixed distribution. Given $x$, draw $G\ge2$
+completions independently from $\pi_\theta(\cdot\mid x)$. For a
+parameter-independent reward and under the conditions for the score
+identity in~\eqref{eq:pg}, $\E[\hat A_i^{\text{RLOO}} \, s_\theta(y^{(i)})]
+= \nabla_\theta J(\theta)$, averaging over prompts and completions.
 \end{theorem}
 
 \begin{proof}
 The leave-one-out baseline $b_i \defeq \tfrac{1}{G-1}\sum_{j \ne i} r_j$ is
 a deterministic function of $\{y^{(j)}\}_{j \ne i}$ and is therefore
-independent of $y^{(i)}$ under i.i.d.\ sampling. Hence
-$\E[b_i \, s_\theta(y^{(i)})] = \E[b_i] \cdot \E[s_\theta(y^{(i)})]$, and the
-expected score is zero (the score-function identity:
-$\E_{y \sim \pi}[\nabla \log \pi(y)] = \nabla \sum_y \pi(y) = 0$). The first
-term gives the policy gradient~\eqref{eq:pg}. $\Box$
+independent of $y^{(i)}$ conditional on $x$. Write $S_i$ for the
+sequence score. Then $\E[b_i S_i\mid x]=\E[b_i\mid x]\E[S_i\mid x]=0$
+because $\sum_y \pi_\theta(y\mid x)\nabla_\theta\log\pi_\theta(y\mid x)
+=\nabla_\theta 1=0$. Taking the expectation over prompts leaves exactly
+$\E[r_i S_i]$ in~\eqref{eq:pg}. Shared prompts can induce dependence
+between different completions marginally. $\Box$
 \end{proof}
 
 \begin{theorem}[Variance-optimal constant baseline]

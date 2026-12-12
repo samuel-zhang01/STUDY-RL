@@ -67,7 +67,13 @@ We collect rollouts under $\Policy_{\theta_\text{old}}$, then optimise the impor
   = \E\!\left[\frac{\nabla_\theta \Policy_\theta(a\given s)}{\Policy_{\theta_\text{old}}(a\given s)}\big|_{\theta_\text{old}} \hat\Adv\right]
   = \E\!\left[\nabla_\theta \log\Policy_\theta(a\given s)\big|_{\theta_\text{old}} \hat\Adv\right],
 \]
-which is exactly the policy gradient with advantage $\hat\Adv$. With an appropriate advantage estimator, the surrogate matches the policy-gradient direction at $\theta_\text{old}$. Away from that point it still uses old-policy states and advantages; it is not the exact new-policy return. Clipping discourages large updates without proving a bound on this mismatch.
+where the expectation uses states and actions from the old policy. With the
+true old-policy advantage (or a conditionally unbiased estimate) and the
+state/time weighting of the chosen objective, this is its policy-gradient
+direction at $\theta_\text{old}$. For the start-state discounted objective
+of Week 7, time $t$ carries weight $\Disc^t$. Uniformly averaging sampled
+steps with approximate advantages instead estimates the rollout surrogate.
+Further updates keep the original states and advantages fixed.
 
 \section{PPO-clip}
 
@@ -316,29 +322,34 @@ A preview of week 18: every one of these failure modes will reappear when we tra
 \begin{matching}
 \textbf{PPO as the slate-ranking optimiser for synthetic ATS / synthetic insurance.}
 
-The leap from REINFORCE-for-ranking (week 7) to PPO-for-ranking is modest: replace the single-update gradient step with the PPO-clip surrogate over a mini-batch of logged slates, run for $K=4$ epochs, and apply value-function clipping. The benefits:
-\begin{itemize}
-  \item \textbf{Stability under reward-model drift.} A click-through-rate proxy reward $r_\text{RM}$ that gets re-trained nightly cannot induce a runaway optimiser; PPO-clip discourages large updates, while measured KL and independent evaluation remain necessary.
-  \item \textbf{Mini-batch parallelism.} The same logged batch supports multiple SGD steps; four passes make four optimisation passes over the same data, not
-four independent samples or a guaranteed fourfold information gain.
-  \item \textbf{Direct KL audit.} The approximate-KL metric is logged at every update; an alarm at $\KL > 0.05$ catches a misbehaving update before it ships.
-\end{itemize}
+Use a simulator where the old policy can collect fresh, complete slate
+trajectories. If a slate is selected sequentially without replacement, its
+logged probability is the product of the conditional slot probabilities.
+This makes the unit of the PPO ratio match the action that earned the reward.
 
-\paragraph{Concrete recipe for synthetic insurance weekly retrains.}
 \begin{enumerate}
-  \item Collect last 7 days of logged slates with behaviour-policy probabilities.
-  \item Check logger coverage and propensity accuracy; SNIPS estimates policy value, not a canonical per-transition advantage. Reusing historical logs requires a separately justified off-policy learning objective (week 11).
-  \item PPO-clip update: 4 epochs, $\varepsilon=0.1$ (tighter than the standard 0.2 because logged data has more importance-ratio variance), early-stop on KL$>10^{-2}$.
-  \item Online A/B with the new $\theta$ for 48 hours; gate the rollout on a CTR-improvement test and a slot-share-stability check.
+  \item Freeze the old policy and the reward model for collection. Store slate
+        log probabilities, rewards and boundary flags, and compute advantages
+        from those trajectories.
+  \item Fit the clipped surrogate for a few passes over this batch. Monitor
+        the estimated old-to-new KL and evaluate on fresh simulated episodes.
+        Four passes over a batch still represent one collected batch.
+  \item Refresh the old policy and collect a new batch. If the reward model
+        changes between rounds, re-evaluate: clipping alone gives no guarantee
+        about the effect of a changed objective.
 \end{enumerate}
-This is an application sketch, not an established universal recipe: PPO normally refreshes data from its current rollout policy, and stale logged slates require additional off-policy reasoning.
+A fixed historical log from earlier ranking policies raises a separate
+off-policy problem (Week 11). Propensities can support evaluation under
+coverage; they do not by themselves correct the state distribution or supply
+the current policy's advantages.
+
 \end{matching}
 
 \chapter{Exercises}
 
 \begin{enumerate}[label={},leftmargin=0pt,labelsep=0pt]
   \item \textbf{E1} ($\star$) Implement \texttt{ppo\_clip\_loss(ratio, adv, eps)} and unit-test edge cases.
-  \item \textbf{E2} ($\star$) Show that $L^{\mathrm{CLIP}}$ is differentiable everywhere except $\rho \in \{1-\varepsilon, 1+\varepsilon\}$ and explain why this is fine in practice.
+  \item \textbf{E2} ($\star$) For one fixed sample, find the kink of its clipped surrogate as a function of $\rho$ for positive, negative and zero advantage. Explain how a subgradient is used at a kink.
   \item \textbf{E3} ($\star\star$) Implement value-function clipping; compare enabled and disabled variants on a 50-update toy without assuming the result.
   \item \textbf{E4} ($\star\star$) Train PPO on BipedalWalker-v3; reach mean return $\ge 100$ within 800 updates.
   \item \textbf{E5} ($\star\star$) Ablate three details from the 37; produce Figure~\ref{fig:details-ablation}.

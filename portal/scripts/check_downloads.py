@@ -27,6 +27,7 @@ def main():
             names = archive.namelist()
             assert all(not Path(n).is_absolute() and ".." not in Path(n).parts for n in names)
             for required in [f"{week.name}/workbook.ipynb", "common/seed.py", "conftest.py",
+                             "docs/LEARNING_PATH.md", "learning_projects/two_step.py",
                              "requirements.txt", "requirements-foundations.txt", "LICENSE",
                              f"{week.name}/notes.pdf", f"{week.name}/extended_reading.pdf"]:
                 assert required in names, f"{bundle.name}: missing {required}"

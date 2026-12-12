@@ -14,9 +14,9 @@
 
 Use this guide before exercises 5–9. The estimator is only as meaningful as its sampling assumptions.
 
-**Statistics companion:** [A defined estimate can still have almost no observed overlap](../docs/statistics/07-importance-weighting.md) · [Related foundation](../docs/statistics/05-resampling-dependence.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [A defined estimate can still have almost no observed overlap](#statistics-bridge-a-defined-estimate-can-still-have-almost-no-observed-overlap) · [Importance weighting](../docs/statistics/07-importance-weighting.md) · [Resampling and dependence](../docs/statistics/05-resampling-dependence.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Compute IPS and SNIPS on a tiny log, check target support, then add a reward-model correction fitted independently of evaluation rows.
+**Start here.** Compute IPS and SNIPS on a tiny log, check target support, then add a reward-model correction fitted independently of evaluation rows.
 
 ## Learning bridge
 
@@ -32,7 +32,7 @@ They cannot: two worlds with different C rewards produce the same B-only logs. M
 
 </details>
 
-**Carry it onward:** [Ranking and matching](../week-12-rl-ranking-matching/teaching_guide.md) add exposure and examination mechanisms to this selection problem.
+**Carry it onward:** [Week 12](../week-12-rl-ranking-matching/teaching_guide.md) adds a second filter. A book can appear in a display and still go unseen. Decide whether you want to estimate its underlying appeal or the clicks it would receive on a different shelf.
 
 
 ## Mechanism at a glance
@@ -55,21 +55,9 @@ Here the data come from logger $b$ while the policy of interest is $\pi$.
 
 ## Analogy: correcting an uneven survey
 
-A survey invited people from one neighborhood four times as often as another.
-A respondent from the rarely invited neighborhood represents more people in a population estimate.
+Imagine a survey team comparing two invitation letters. Within each neighborhood it randomizes three quarters of invitations to letter A and one quarter to B. Its proposed policy sends each letter half the time. The neighborhood is the context, the letter is the action, and the reply indicator is the reward. Keep every invitation in the log, including those that got no reply.
 
-| Survey concept | Logged bandit concept |
-|---|---|
-| Recorded invitation probability | Logged action propensity $b(a|x)$ |
-| Desired population composition | Target policy $\pi(a|x)$ |
-| Respondent's answer | Observed reward |
-| Reweighting a response | Importance ratio $w=\pi/b$ |
-| Group never invited | Missing action support |
-
-**Limit:** no weight reconstructs the unknown responses of a never-invited group.
-Similarly, zero support is an identification problem, not a divide-by-zero inconvenience.
-Observational action choice can also depend on unrecorded variables related to outcomes.
-A correct formula does not remove that confounding.
+An A row receives weight $(1/2)/(3/4)=2/3$ and a B row receives weight $(1/2)/(1/4)=2$. In a batch of 12 A rows and four B rows, the weighted groups each contribute eight invitations. If six A and three B recipients reply, the estimated reply rate is $(6(2/3)+3(2))/16=0.625$. Try the same calculation in a neighborhood that never received B. There is no B reply rate to recover there. A model can supply an assumption about it, but the log cannot check that assumption.
 
 ## Derivation: IPS and the DR correction
 

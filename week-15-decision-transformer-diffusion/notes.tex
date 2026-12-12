@@ -95,7 +95,7 @@ At test time the agent specifies a target return $R_0^{\mathrm{target}}$. After 
 \[
   R_{t+1}^{\mathrm{target}} = (R_t^{\mathrm{target}} - r_t)/\gamma.
 \]
-This follows by rearranging $R_t=r_t+\gamma R_{t+1}$. The project uses $\gamma=1$, recovering subtraction without division. The model is greedy or sampled w.r.t.\ $f_\theta(a_t \mid R_{\le t}, s_{\le t}, a_{<t})$. This is a literal copy of language-model generation.
+This requires $\gamma>0$ and follows by rearranging $R_t=r_t+\gamma R_{t+1}$. With $\gamma=0$, the identity specifies only the immediate reward and leaves the next target undetermined. The project uses $\gamma=1$, recovering subtraction without division. The model is greedy or sampled w.r.t.\ $f_\theta(a_t \mid R_{\le t}, s_{\le t}, a_{<t})$. This is a literal copy of language-model generation.
 
 \section{Trajectory Transformer}
 
@@ -144,7 +144,7 @@ Chebotar et al.\ 2023 quantise each action dimension into $K$ bins and treat the
 
 \section{Worked numerical example}
 
-A length-3 trajectory with rewards $(-1, -1, +10)$ has returns-to-go $(8, 9, 10)$. The DT sees $(8, s_0, a_0, 9, s_1, a_1, 10, s_2, a_2)$ and learns to predict $a_0$ given $(8, s_0)$, $a_1$ given $(8, s_0, a_0, 9, s_1)$, and $a_2$ given the full prefix. At test time the agent specifies target $R_0 = 10$, observes $r_0=-1$, updates the next target to $10-(-1)=11$, and so on. A target of $20$ would be \emph{out of distribution}: the model can extrapolate the conditioning but the resulting actions are not guaranteed to be useful.
+A length-3 trajectory with rewards $(-1, -1, +10)$ has returns-to-go $(8, 9, 10)$. The DT sees $(8, s_0, a_0, 9, s_1, a_1, 10, s_2, a_2)$ and learns to predict $a_0$ given $(8, s_0)$, $a_1$ given $(8, s_0, a_0, 9, s_1)$, and $a_2$ given the full prefix. At test time the agent specifies target $R_0 = 10$, observes $r_0=-1$, updates the next target to $10-(-1)=11$, and so on. If the training histories at this prefix never have a return as high as $20$, asking for $20$ requires extrapolation. The example trajectory alone gives no upper bound for all possible returns.
 
 \chapter{Implementation walkthrough}
 
@@ -159,7 +159,7 @@ logits = action_head(h[:, 1::3, :])  # pick state positions
 \end{minted}
 \end{codebox}
 
-At deployment, returns-to-go are *user-specified* and decremented by observed rewards.
+At deployment the traveler specifies the initial target. With $\gamma=1$, subtracting a positive reward lowers the remaining target and subtracting a negative reward raises it.
 
 \chapter{Empirical results}
 

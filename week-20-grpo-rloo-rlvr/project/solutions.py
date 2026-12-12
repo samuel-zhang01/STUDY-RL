@@ -33,9 +33,9 @@ def exercise_1(text: str) -> int | None:
 def exercise_2(rewards: Sequence[float]) -> np.ndarray:
     """Return RLOO advantages for a 1-D vector of group rewards."""
     r = np.asarray(rewards, dtype=np.float64)
-    G = len(r)
-    if G < 2:
-        return r - r.mean()
+    if r.ndim != 1 or r.size < 2:
+        raise ValueError("RLOO requires a vector with at least two responses per prompt")
+    G = r.size
     return (G / (G - 1)) * (r - r.mean())
 
 
@@ -84,13 +84,14 @@ def exercise_4(rewards: np.ndarray) -> tuple[float, float]:
 # ---------------------------------------------------------------------------
 
 def exercise_5(logp: np.ndarray, logq: np.ndarray) -> float:
-    """Unbiased low-variance KL estimate KL(p || q) given samples ~ p with
+    """KL(p || q) estimate on common positive support, given samples ~ p with
     log-probs ``logp`` under p and ``logq`` under q. Uses Schulman's k3:
 
         k3 = exp(log q - log p) - (log q - log p) - 1 .
 
     For paired samples (same x), the empirical mean of k3 is unbiased for
-    KL(p || q) and always non-negative.
+    KL(p || q) and nonnegative. Its variance relative to other estimators
+    depends on p and q.
     """
     log_ratio = logq - logp
     return float(np.mean(np.exp(log_ratio) - log_ratio - 1.0))

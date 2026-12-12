@@ -56,6 +56,18 @@ The notebook should distinguish execution safety from value estimation. The curr
 \section*{Statistics reading bridge}
 \textbf{Small per-decision model error can accumulate over a run.} Read event probabilities and independence before composing per-decision claims. Separate a model-conditioned invariant, a sampled failure rate and a horizon-level risk statement; use shielding primary sources for their precise model assumptions.
 
+\paragraph{How long does one rule protect a run?} Suppose a route
+check fails with marginal probability $0.01$ at each of twenty decisions.
+First suppose failures are independent, then suppose a single sensor
+fault makes all twenty fail together.
+
+Under independence the chance of at least one failure is
+$1-0.99^{20}\approx0.1821$. With the shared fault it is $0.01$.
+The same twenty marginal probabilities support both answers. Without
+dependence information, the union bound supplies an upper limit of
+$20(0.01)=0.2$. Each answer addresses a different claim about the
+sensor, even though the individual failure rates match.
+
 \textbf{Checked textbook locations:} Siegrist \S~\S~2.4, 2.5, PDF pp.181, 197. \url{https://stats.libretexts.org/@go/page/10133}. These locations support the probability and estimation concepts; the algorithm-specific results remain attributed to the primary readings above. The course source catalog distinguishes the original textbook from its supplied instructor manual and records PDF-viewer pagination.
 
 \end{document}

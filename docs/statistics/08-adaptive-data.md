@@ -57,3 +57,5 @@ However, weighted rows may be dependent, and a fixed independent-row variance fo
 3. No. A learning policy intentionally depends on history. Separate the reward model's conditional assumptions from dependence in the action sequence.
 
 </details>
+
+An analyst who stops collecting runs after a lucky score has made the stopping rule part of the experiment. In [Lesson 9](09-statistical-claims.md), include the rule, the independent units and the intended population in the sentence that reports the result.

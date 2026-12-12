@@ -15,9 +15,9 @@
 Read with [the notes](notes.tex) and [the workbook](workbook.ipynb).
 The examples are small constrained optimisation problems, not safety certificates for trained agents.
 
-**Statistics companion:** [An average-cost budget is different from a tail restriction](../docs/statistics/02-expectation-variance.md) · [Related foundation](../docs/statistics/09-statistical-claims.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [An average-cost budget is different from a tail restriction](#statistics-bridge-an-average-cost-budget-is-different-from-a-tail-restriction) · [Expectation and variance](../docs/statistics/02-expectation-variance.md) · [Statistical claims](../docs/statistics/09-statistical-claims.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Define reward, cost, discounting and budget on the same occupancy convention, then inspect the multiplier update and held-out cost separately.
+**Start here.** Define reward, cost, discounting and budget on the same occupancy convention, then inspect the multiplier update and held-out cost separately.
 
 ## Learning bridge
 
@@ -33,7 +33,7 @@ The update is max(0,0.5+0.2×(3−1))=0.9. Excess cost increases its price; this
 
 </details>
 
-**Carry it onward:** [Shielding](../week-23-safe-exploration-shielding-robust/teaching_guide.md) limits executed actions using a safety model, addressing a different requirement.
+**Carry it onward:** Keep the one-quarter express policy and imagine that two extra units would trip a breaker on a particular shift. The mean budget can pass while that shift fails. [Week 23](../week-23-safe-exploration-shielding-robust/teaching_guide.md) checks each proposed move against the states from which a safe continuation exists.
 
 
 ## Choose your explanation depth
@@ -95,6 +95,8 @@ An internal energy price rises when the warehouse exceeds its allocation.
 | Energy allowance | Constraint budget `d` |
 | Internal price per unit of energy | Nonnegative multiplier `lambda` |
 | Profit after charging for energy | `J_r − lambda J_c` |
+
+On each one-step shift, an express order earns four extra reward units and uses two extra energy units relative to ordinary service. With a budget of half an energy unit of extra use per shift, offering express service with probability one quarter uses $2(1/4)=0.5$ units on average. Every express shift still consumes two extra units. A price of two reward units per energy unit makes the two actions tie, since the four-unit gain exactly covers the charge. The price sets the trade-off. The budget determines which mixture is feasible.
 
 The price can guide behaviour toward the budget, but a noisy controller may overshoot.
 A budget on expected energy does not guarantee every shift consumes less than the allowance.

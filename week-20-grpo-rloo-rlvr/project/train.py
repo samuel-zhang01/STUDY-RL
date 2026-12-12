@@ -61,7 +61,7 @@ def rloo_advantages(rewards: torch.Tensor) -> torch.Tensor:
     """
     G = rewards.shape[-1]
     if G < 2:
-        return rewards - rewards.mean(dim=-1, keepdim=True)
+        raise ValueError("RLOO requires at least two responses per prompt")
     mean = rewards.mean(dim=-1, keepdim=True)
     return (G / (G - 1)) * (rewards - mean)
 

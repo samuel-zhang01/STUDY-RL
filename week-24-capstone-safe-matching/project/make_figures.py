@@ -123,14 +123,14 @@ def fig_calibration(out):
     cal_b = out["audit_before"]["calibration"]
     cal_a = out["audit_after"]["calibration"]
     fig, ax = plt.subplots(figsize=(5.5, 4))
-    ax.plot([0, 1], [0, 1], "k--", alpha=0.4, label="perfect calibration")
-    ax.plot(cal_b["centres"], cal_b["empirical"], "o-",
+    ax.plot(cal_b["centres"], cal_b["empirical"], "o",
             color=RL_PALETTE["orange"], label="before fine-tune")
-    ax.plot(cal_a["centres"], cal_a["empirical"], "s-",
+    ax.plot(cal_a["centres"], cal_a["empirical"], "s",
             color=RL_PALETTE["blue"], label="after fine-tune")
-    ax.set_xlabel("Predicted P(recommend)")
-    ax.set_ylabel("Empirical positive rate")
-    ax.set_title("Calibration / reliability diagram")
+    ax.set(xlabel="Policy recommendation probability (bin centre)",
+           xlim=(0, 1), ylim=(-0.05, 1.05))
+    ax.set_ylabel("Fraction with positive relevance label")
+    ax.set_title("Relevance within policy score bins")
     ax.legend()
     fig.tight_layout()
     fig.savefig(OUT / "fig_calibration.pdf")

@@ -120,18 +120,33 @@ hyperparameter; compare alternatives empirically for the chosen task.
 \marginnote{See Schulman et al. (2015) for the original GAE experiments.}
 \end{remark}
 
+\paragraph{Which checkpoint weight minimises error?}
+Keep the guide's two-step trip, with one action at each state, $\Disc=1/2$,
+first fee 1 and critic forecasts $V(s_0)=2$, $V(s_1)=1$. Now let the final
+fee $Y$ be 0 or 4 with equal probability. The true departure value is 2, so
+its only action has advantage zero. GAE gives
+$\hat A_0=-1/2+(\lambda/2)(Y-1)$. Its mean is $(\lambda-1)/2$ and its
+variance is $\lambda^2$, since $\Var(Y)=4$. Thus its mean squared error is
+$\lambda^2+(1-\lambda)^2/4$. The minimum occurs at $\lambda=1/5$. Changing
+the final fee variance or the critic error changes that optimum.
+
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[scale=0.95]
-  \draw[->,thick] (0,0) -- (8.5,0) node[right]{$\lambda$};
-  \draw[->,thick] (0,0) -- (0,4.5) node[above]{estimator quality};
-  \node at (-0.4, 0) {$0$}; \node at (8.0, -0.3) {$1$};
-  \draw[rlblue,thick,domain=0:8,samples=80] plot (\x, {0.5 + 3.0*\x/8}); \node[rlblue] at (1.3,1.1) {\small variance};
-  \draw[rlteal,thick,domain=0:8,samples=80] plot (\x, {3.5 - 3.0*\x/8}); \node[rlteal] at (1.3,3.7) {\small bias};
-  \draw[rlorange,thick,dashed,domain=0:8,samples=80] plot (\x, {2.0 + 0.7*sin(deg(\x/3 - 0.5))});
-  \node[rlorange] at (5.5,2.5) {\small total MSE};
+\begin{tikzpicture}[x=7.2cm,y=3cm]
+  \draw[->] (0,0) -- (1.08,0) node[right] {$\lambda$};
+  \draw[->] (0,0) -- (0,1.12) node[above] {squared fee units};
+  \foreach \x in {0,0.2,0.5,1} \draw (\x,0) -- ++(0,-0.025) node[below] {\small $\x$};
+  \foreach \y in {0.25,0.5,1} \draw (0,\y) -- ++(-0.015,0) node[left] {\small $\y$};
+  \draw[rlteal,thick,dashed,domain=0:1,samples=70] plot (\x,{(1-\x)^2/4});
+  \draw[rlblue,thick,dotted,domain=0:1,samples=70] plot (\x,{\x^2});
+  \draw[rlorange,thick,domain=0:1,samples=70] plot (\x,{\x^2+(1-\x)^2/4});
+  \fill[rlorange] (0.2,0.2) circle[radius=1.8pt];
+  \draw[rlteal,thick,dashed] (0.06,0.95) -- (0.15,0.95) node[right,black]{\small Squared bias};
+  \draw[rlblue,thick,dotted] (0.06,0.81) -- (0.15,0.81) node[right,black]{\small Variance};
+  \draw[rlorange,thick] (0.06,0.67) -- (0.15,0.67) node[right,black]{\small Mean squared error};
 \end{tikzpicture}
-\caption{Schematic bias--variance intuition as $\lambda$ changes, not measured curves. The dashed line is an illustrative error curve, not the sum of the other two drawn curves. The best $\lambda$ depends on value error, reward noise and the task; $0.95$ is a starting setting, not a universal optimum.}
+\caption{Exact errors across the two possible final fees. The dot marks the
+minimum mean squared error of $0.2$ for this trip.}
 \end{figure}
 
 \section{Natural Policy Gradient}
@@ -201,13 +216,17 @@ This is the \textbf{TRPO trust-region problem}.
 
 Taylor-expand $L$ to first order and $\bar{\KL}$ to second order around $\theta_\text{old}$:
 \[
-  L_{\theta_\text{old}}(\theta) \approx g^\top(\theta - \theta_\text{old}), \quad
+  L_{\theta_\text{old}}(\theta)-L_{\theta_\text{old}}(\theta_\text{old}) \approx g^\top(\theta - \theta_\text{old}), \quad
   \bar{\KL}(\theta_\text{old}\|\theta) \approx \tfrac{1}{2}(\theta-\theta_\text{old})^\top F (\theta-\theta_\text{old}).
 \]
 With $u \defeq \theta - \theta_\text{old}$ the problem becomes
 \[
   \max_u\; g^\top u \quad \text{s.t.}\quad \tfrac12 u^\top F u \le \delta.
 \]
+Assume $\delta>0$, $g\ne0$ and $F$ positive definite on the parameter
+directions being optimised. A zero gradient admits the zero step. Redundant
+parameters can make the Fisher singular; one can remove its null directions
+or use a damped solve $(F+cI)x=g$ with $c>0$. Damping changes the local metric.
 Lagrangian: $\mathcal{L}(u, \lambda) = g^\top u - \lambda (\tfrac12 u^\top F u - \delta)$. KKT: $g - \lambda F u = 0 \Rightarrow u = (1/\lambda) F^{-1} g$. Plug back into the constraint:
 \[
   \tfrac{1}{2\lambda^2} g^\top F^{-1} g = \delta \quad\Longrightarrow\quad \lambda = \sqrt{\frac{g^\top F^{-1} g}{2\delta}}.

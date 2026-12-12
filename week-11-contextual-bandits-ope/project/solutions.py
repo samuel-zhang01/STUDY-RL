@@ -17,6 +17,7 @@ from .ope import (
     doubly_robust,
     switch_dr,
     RidgeRewardModel,
+    UndefinedOverlapError,
     independent_logged_sample,
 )
 
@@ -109,7 +110,13 @@ def exercise_6_dr_softmax(n: int = 800, beta: float = 4.0, seed: int = 0) -> flo
 # E7 — Effective sample size of importance weights.
 def exercise_7_ess(weights: np.ndarray) -> float:
     w = np.asarray(weights, dtype=np.float64)
-    return float(w.sum() ** 2 / max((w ** 2).sum(), 1e-12))
+    if w.ndim != 1 or w.size == 0 or not np.isfinite(w).all() or (w < 0).any():
+        raise ValueError("weights must be a nonempty vector of finite nonnegative values")
+    maximum = w.max()
+    if maximum == 0:
+        raise UndefinedOverlapError("weight ESS is undefined with no observed target overlap")
+    scaled = w / maximum
+    return float(scaled.sum() ** 2 / np.dot(scaled, scaled))
 
 
 # E8 — SWITCH-DR estimate, observe how tau trades bias vs. variance.

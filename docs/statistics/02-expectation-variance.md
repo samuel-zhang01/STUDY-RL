@@ -36,7 +36,7 @@ This explains a limited variance reduction mechanism behind conditional averagin
 
 ## Why covariance matters
 
-For random variables $X,Y$,
+For random variables $X,Y$ with finite second moments,
 
 $$\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)+2\operatorname{Cov}(X,Y).$$
 
@@ -65,3 +65,5 @@ An unbiased estimate with variance 4 has MSE 4. An estimate with bias 1 and vari
 3. No. The fitted model introduces estimation error and possibly bias. Lower output variability alone does not establish closeness to the true target.
 
 </details>
+
+Imagine two histograms. One records each individual trip. The other records the average from each independent fleet of trips. Which histogram narrows when a fleet grows? [Lesson 3](03-sampling-uncertainty.md) calculates the difference with four training runs.

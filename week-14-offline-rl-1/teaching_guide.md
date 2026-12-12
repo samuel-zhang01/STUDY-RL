@@ -14,9 +14,9 @@
 
 Use this guide before expectile, AWR, and CQL exercises; inspect coverage before interpreting returns.
 
-**Statistics companion:** [A held-out split cannot manufacture an unsupported action](../docs/statistics/07-importance-weighting.md) · [Related foundation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [A held-out split cannot manufacture an unsupported action](#statistics-bridge-a-held-out-split-cannot-manufacture-an-unsupported-action) · [Importance weighting](../docs/statistics/07-importance-weighting.md) · [Regression and validation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Inspect which actions occur in the frozen log, then compare naive extrapolation with the conservative or expectile objective under the same dataset.
+**Start here.** Inspect which actions occur in the frozen log, then compare naive extrapolation with the conservative or expectile objective under the same dataset.
 
 ## Learning bridge
 
@@ -32,7 +32,7 @@ It chooses the unlogged action with predicted value 10. No logged outcome valida
 
 </details>
 
-**Carry it onward:** [Sequence policies](../week-15-decision-transformer-diffusion/teaching_guide.md) learn from the same fixed-data limitation with a different training target.
+**Carry it onward:** [Week 15](../week-15-decision-transformer-diffusion/teaching_guide.md) uses the very same log and changes the prediction target. Among meals that eventually scored highly, which action came next at this stage?
 
 
 ## Choose your explanation depth
@@ -82,20 +82,9 @@ IQL reduces one source of extrapolation by fitting its value from logged actions
 
 ## Analogy: learning recipes from a fixed kitchen notebook
 
-You have records of meals actually cooked, with ingredients, steps, and ratings.
-A naive optimizer invents an untried ingredient combination because its score model guesses it is excellent.
-IQL emphasizes the better recorded choices; CQL penalizes unsupported optimistic scores.
+A kitchen log records orders, the cooks' choices, and the meals that followed. For one order type, two equally frequent recipes have estimated long-run values of 2 and 6. Their ordinary mean is 4. IQL with expectile $\tau=0.75$ balances the distances above and below a candidate value with unequal weights. At 5 the balance is $0.75(6-5)=0.25(5-2)$. A weighted imitation update then gives the higher-valued observed recipe more influence.
 
-| Kitchen concept | Offline RL concept |
-|---|---|
-| Recorded recipes | Dataset action support |
-| Ratings conditional on the situation | $Q(s,a)$ estimates |
-| Emphasizing better recorded dishes | Upper expectile / weighted imitation |
-| Skepticism toward invented recipes | Conservative value penalty |
-
-**Limit:** being in the notebook does not make a recipe good or safe.
-Historical selection bias, omitted state, and poor coverage remain.
-An upper expectile of estimated values is not an uncertainty bound or a guarantee about real outcomes.
+Now imagine the critic giving an untried third recipe a score of 100. IQL's value fit only used the two recipes actually prepared. Discrete CQL instead compares scores across available choices with scores on logged choices, producing downward pressure on the unsupported score. Neither method has tasted the third dish. Ratings are immediate observations, whereas the example's 2 and 6 are estimates of future return conditional on the order and the recipe.
 
 ## Derivation: why an upper expectile moves upward
 

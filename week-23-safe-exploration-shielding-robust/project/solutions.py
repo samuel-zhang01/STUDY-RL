@@ -90,8 +90,9 @@ def exercise_6(seed: int = 0, n_epochs: int = 20, steps_per_epoch: int = 400):
 # -----------------------------------------------------------------------------
 def exercise_7(a_proposed: float, h_val: float, dh_da: float, alpha: float = 1.0) -> float:
     """One-dimensional CBF safety filter: project `a_proposed` onto the
-    half-space { a : dh_da * a >= -alpha * h_val } that enforces forward
-    invariance of {h >= 0}.
+    half-space { a : dh_da * a >= -alpha * h_val }. Here dh_da is the
+    coefficient of action in the derivative of the barrier. A forward-
+    invariance argument also requires valid dynamics and safe initialization.
 
     Returns the feasible action closest to a_proposed in Euclidean distance.
     """
@@ -101,7 +102,7 @@ def exercise_7(a_proposed: float, h_val: float, dh_da: float, alpha: float = 1.0
         if rhs > 0:
             raise ValueError("CBF constraint is infeasible: no action can satisfy it")
         return float(a_proposed)
-    if dh_da * a_proposed >= rhs - 1e-12:
+    if dh_da * a_proposed >= rhs:
         return float(a_proposed)  # already feasible
     # Otherwise project: closest a satisfying equality.
     return float(rhs / dh_da)

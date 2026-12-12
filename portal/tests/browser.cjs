@@ -24,6 +24,23 @@ const screenshots=process.env.PORTAL_QA_DIR||'/tmp/rl-round2-portal-qa';
    await p.screenshot({path:path.join(screenshots,'home-desktop.png')});
    await goto('curriculum');assert.equal(await p.locator('.lesson-row').count(),26);
   });
+  await check('course map, chapter handoffs and selected controls lead to the intended explanation',async()=>{
+   await goto('curriculum');
+   const current=p.locator('.primary-nav a[aria-current=page]');
+   const accent=await current.evaluate(a=>[getComputedStyle(a).boxShadow,getComputedStyle(a).borderLeftWidth]);
+   assert.deepEqual(accent,['none','0px']);
+   await p.getByRole('link',{name:/Follow one delivery decision/}).click();
+   await p.locator('#one-delivery-decision-across-the-course').waitFor();
+   assert.match(await p.locator('.article').innerText(),/permit-constrained optimum/);
+   await goto('lesson/10?view=guide');
+   await p.locator('.next-lesson a').last().click();
+   await p.waitForSelector('a[href="#/downloads?week=11"]',{state:'attached'});
+   assert.match(await p.locator('.statistical-thread a').getAttribute('href'),/importance-weighting/);
+   const answer=p.locator('.review-choice').first();
+   await answer.locator('input').check();
+   assert.equal(await answer.evaluate(a=>getComputedStyle(a).boxShadow),'none');
+   assert.ok(await answer.locator('input').isChecked());
+  });
   await check('all 26 teaching companions render their diagrams and full lessons',async()=>{
    for(let n=1;n<=26;n++){
     const week=String(n).padStart(2,'0');await goto(`lesson/${week}?view=guide`);

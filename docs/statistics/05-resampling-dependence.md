@@ -66,3 +66,5 @@ A permutation test rearranges labels according to a justified null distribution 
 </details>
 
 Try the website's **Clustered bootstrap** experiment, then explain which experiment each resampling scheme represents. Use [Lesson 9](09-statistical-claims.md) to write a conclusion with the correct unit and scope.
+
+A resampling scheme can repeat only the steps you put into it. If you selected your best predictor on the test set, resampling its saved scores still carries that choice. In [Lesson 6](06-regression-validation.md), set aside the independent test units before choosing a model.

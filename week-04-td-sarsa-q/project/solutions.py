@@ -136,5 +136,20 @@ def exercise_9_snips(rewards: np.ndarray, behaviour_probs: np.ndarray,
 
     All inputs are 1-D arrays of length N (one per trajectory / lead).
     """
-    w = target_probs / np.maximum(behaviour_probs, 1e-12)
-    return float((w * rewards).sum() / w.sum())
+    rewards, behaviour_probs, target_probs = (
+        np.asarray(values, dtype=float) for values in (rewards, behaviour_probs, target_probs)
+    )
+    if rewards.ndim != 1 or not (rewards.shape == behaviour_probs.shape == target_probs.shape):
+        raise ValueError("Expected one reward and two propensities per logged observation.")
+    if not np.all(np.isfinite(rewards)):
+        raise ValueError("Rewards must be finite.")
+    if not np.all((behaviour_probs > 0) & (behaviour_probs <= 1)):
+        raise ValueError("Logged behaviour probabilities must lie in (0, 1].")
+    if not np.all((target_probs >= 0) & (target_probs <= 1)):
+        raise ValueError("Logged target probabilities must lie in [0, 1].")
+    contributing = target_probs > 0
+    if not np.any(contributing):
+        raise ValueError("SNIPS is undefined when the total target weight is zero.")
+    log_weights = np.log(target_probs[contributing]) - np.log(behaviour_probs[contributing])
+    weights = np.exp(log_weights - np.max(log_weights))
+    return float(np.average(rewards[contributing], weights=weights))

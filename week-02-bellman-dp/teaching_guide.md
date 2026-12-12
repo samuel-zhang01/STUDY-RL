@@ -15,9 +15,9 @@
 Use with [the workbook](workbook.ipynb) and [the notes](notes.tex).
 The objective is to explain every term in a Bellman backup before running it.
 
-**Statistics companion:** [A Bellman expectation need never occur on a trajectory](../docs/statistics/01-probability-conditioning.md) · [Related foundation](../docs/statistics/02-expectation-variance.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [A Bellman expectation need never occur on a trajectory](#statistics-bridge-a-bellman-expectation-need-never-occur-on-a-trajectory) · [Probability and conditioning](../docs/statistics/01-probability-conditioning.md) · [Expectation and variance](../docs/statistics/02-expectation-variance.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Calculate one discounted return, evaluate one fixed policy, then perform one improvement step. Treat contraction bounds as a second pass after the table update is clear.
+**Start here.** Calculate one discounted return, evaluate one fixed policy, then perform one improvement step. Treat contraction bounds as a second pass after the table update is clear.
 
 ## Learning bridge
 
@@ -60,14 +60,13 @@ model's expectations with complete sampled episodes.
 |---|---|
 | Current junction | State $s$ |
 | Chosen outgoing road | Action $a$ |
-| Travel cost on that road | Negative immediate reward |
+| Fee earned for taking a road | Immediate reward |
 | Likelihood of a diversion | Transition probability $P(s'\mid s,a)$ |
-| Best estimated journey from the next junction | Continuation value $V(s')$ |
+| Expected fees after the next junction under the dispatcher's instructions | Continuation value $V^\pi(s')$ |
 
-A backup combines the first road with the best remaining journey.
-**Limit:** a Bellman expectation averages possible diversions before choosing
-an action. It does not let the driver choose after seeing the random outcome.
-Also, the route planner has a model; model-free learning need not have one.
+The dispatcher always takes the connecting road. It pays 1 now, then reaches the market with probability $3/4$ or the depot with probability $1/4$. At the market the prescribed last delivery pays 4, at the depot it pays 0. With $\gamma=1/2$, a planner who knows the map values this policy at $1+\tfrac12[(3/4)4+(1/4)0]=2.5$. The continuation at each junction follows the instructions being evaluated.
+
+**When can the driver choose?** Suppose a direct road pays 2.6 immediately and ends the trip. Control compares 2.6 with 2.5 at departure. Averaging the better of the direct fee and each realised connecting trip would give $(3/4)3+(1/4)2.6=2.9$. That requires foreknowledge of the diversion. In [Week 3](../week-03-monte-carlo/teaching_guide.md) the driver keeps the original instructions and estimates their value from dispatch records.
 
 ## Derivation: why the Bellman equation is true
 

@@ -385,9 +385,10 @@ Neither subgroup has established a failure probability below a one-percent budge
 \begin{figure}[h]
   \centering
   \includegraphics[width=0.55\linewidth]{figs/fig_calibration.pdf}
-  \caption{Reliability diagram before vs.\ after Lagrangian fine-tune. The
-  plot compares action probabilities with synthetic relevance labels.
-  This does not establish calibrated outcome predictions or safe decisions.}
+  \caption{Fraction of positive synthetic relevance labels in each occupied
+  recommendation-probability bin, before and after fine-tuning. An empty
+  bin has no observable fraction and is omitted. A policy can recommend a
+  relevant candidate with low probability when it must satisfy a constraint.}
   \label{fig:calibration}
 \end{figure}
 

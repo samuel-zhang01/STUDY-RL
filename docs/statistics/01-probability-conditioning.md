@@ -40,7 +40,11 @@ The reward law within each context stayed the same. The context mixture changed.
 
 ## Independence is a claim you can break
 
-Variables $U,V$ are independent when their joint probabilities factor: $P(U=u,V=v)=P(U=u)P(V=v)$ for all relevant values. Independence is stronger than zero correlation. In this fixture, action and context are dependent: $P(A=B\mid E)=0.8$ differs from $P(A=B)=0.5$.
+For discrete variables, independence means $P(U=u,V=v)=P(U=u)P(V=v)$ for every pair of values. The definition that also works for continuous measurements asks whether **events** factor: $P(U\in C,V\in D)=P(U\in C)P(V\in D)$ for every measurable pair of sets $C,D$.
+
+Imagine copying one uniform random dial reading $U$ onto a second dial, so $V=U$. The chance of landing on any single exact number is zero. Yet the chance that **both** dials read below one half is $1/2$; independent dials would give $1/2\times 1/2=1/4$. Seeing one copied reading tells you the other exactly.
+
+When both variables have positive finite variance, independence implies zero correlation. The converse can fail. In this fixture, action and context are dependent: $P(A=B\mid E)=0.8$ differs from $P(A=B)=0.5$.
 
 Randomizing the action with probability 0.5 in both contexts makes $A$ independent of $X$. It does not make rewards independent of context, and it does not make two observations from the same patient independent. Always name which variables and which sampling units an independence statement concerns.
 
@@ -67,3 +71,5 @@ The conditioning fixes the current state; the expectation averages the action, n
 </details>
 
 In your workbook, label the data-generating distribution and the distribution in the question before writing an average. That one step prevents many apparently mysterious changes in reported performance.
+
+Keep the delivery probabilities and ask how variable a single reward can be. In [Lesson 2](02-expectation-variance.md), try to find an outcome equal to the average before calculating the spread.

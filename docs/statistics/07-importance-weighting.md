@@ -12,9 +12,9 @@ $$V(\pi)=E_X\sum_a\pi(a\mid X)q(X,a).$$
 
 If $b(a\mid x)>0$ wherever the target has positive probability, define $w=\pi(A\mid X)/b(A\mid X)$. Conditioning on the context,
 
-$$E_b[wR\mid x]=\sum_a b(a\mid x)\frac{\pi(a\mid x)}{b(a\mid x)}q(x,a)=\sum_a\pi(a\mid x)q(x,a).$$
+$$E_b[wR\mid x]=\sum_{a:\, b(a\mid x)>0} b(a\mid x)\frac{\pi(a\mid x)}{b(a\mid x)}q(x,a)=\sum_a\pi(a\mid x)q(x,a).$$
 
-The cancellation requires support. Correct algebra does not verify logged propensities or remove hidden confounding in observational actions.
+The first sum visits actions the logger can actually draw. Actions absent from that sum must have zero target probability at almost every context in the target population. Think of reweighting a pile of receipts: a receipt for a rare purchase can count twice, but a missing kind of purchase leaves its price unknown. The calculation also assumes the same context distribution under both policies and the same conditional reward law after choosing an action. Randomized logging given the recorded context can justify that last step. If a dispatcher saw information missing from the log and used it to choose a route, the recorded rewards can reflect that extra information.
 
 ## Calculate IPS, SNIPS and weight concentration
 
@@ -59,3 +59,5 @@ With a rare target action, some bootstrap resamples have zero target weight. Rep
 </details>
 
 The website's **Importance weights** experiment makes missing overlap visible. Use it before interpreting a polished OPE plot.
+
+The receipt calculation used one fixed logging rule. Imagine the dispatcher starts sending more drivers down the route that did well yesterday. In [Lesson 8](08-adaptive-data.md), write down what was known before each choice and see why an ordinary fixed-sample calculation can change.

@@ -420,10 +420,11 @@ the generated observations. The sigmoid reward means are not exactly linear,
 so LinUCB here is an approximation rather than a direct application of its
 linear-model regret guarantee.
 
-\paragraph{Reproducibility.} Every agent receives a deterministic seed; the
-environment uses an independent generator so reward noise does not co-vary with
-agent randomness. This isolates the variance you see in figures to environment
-noise plus exploration noise.
+\paragraph{Reproducibility.} The code gives agents and environments separate
+random-number generators. Actions still determine which reward distribution is
+sampled. The Bernoulli comparison keeps the arm means fixed across seeds;
+the contextual comparison also varies the latent instance. Its spread therefore
+includes variation between instances as well as variation within an instance.
 
 % =============================================================================
 \chapter{Empirical results}

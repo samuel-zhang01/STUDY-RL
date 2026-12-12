@@ -19,9 +19,9 @@ The examples use supplied sequence log probabilities; they are not measured mode
 trains DPO on a real pretrained model, starting from a saved SFT adapter and caching
 the complete initial policy as its fixed reference.
 
-**Statistics companion:** [A preference probability depends on the label-noise model](../docs/statistics/01-probability-conditioning.md) · [Related foundation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [A preference probability depends on the label-noise model](#statistics-bridge-a-preference-probability-depends-on-the-label-noise-model) · [Probability and conditioning](../docs/statistics/01-probability-conditioning.md) · [Regression and validation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Compute a pairwise log-ratio margin and its gradient, then state the label mechanism and evaluate held-out preferences separately from task outcomes.
+**Start here.** Compute a pairwise log-ratio margin and its gradient, then state the label mechanism and evaluate held-out preferences separately from task outcomes.
 
 ## Learning bridge
 
@@ -37,7 +37,7 @@ The relative margin is 0, so the pair probability is sigmoid(0)=0.5. A supplied 
 
 </details>
 
-**Carry it onward:** [Group-baseline methods](../week-20-grpo-rloo-rlvr/teaching_guide.md) return to sampled responses and an online reward or verifier.
+**Carry it onward:** Freeze the label on this pair. Its margin changes when the policy changes. Now let the policy generate fresh responses and score them. Which comparisons can you make without a stored winner? Work this out with the three marks in [Week 20](../week-20-grpo-rloo-rlvr/teaching_guide.md).
 
 
 ## Choose your explanation depth
@@ -87,21 +87,19 @@ The same Greek letter in two algorithms need not have the same scale or operatio
 
 ## Analogy: judging progress relative to a starting level
 
-Two musicians compete after training. A judge compares how their odds have changed
-relative to their starting recordings.
+Suppose a musician repeats the same piece many times. An archive records how often each interpretation of the piece occurred before practice. After practice, record a second set under the same conditions. A listener prefers interpretation W to L.
 
 | Analogy | DPO quantity |
 |---|---|
 | Starting performance distribution | Frozen reference `q` |
 | Current performance distribution | Policy `p_theta` |
-| Change relative to the starting odds | `log(p_theta(y)/q(y))` |
+| Change in log probability of one interpretation | `log(p_theta(y)/q(y))` |
 | Chosen and rejected recordings of the same piece | Responses `y_w,y_l` to one prompt |
 | Difference in relative progress | Raw log-ratio margin `h` |
 
-The analogy explains why absolute likelihood is insufficient: a chosen response
-can still be less likely than the rejected one while improving relative to the reference.
-It does not explain whether the judge's preference is good; noisy or biased labels remain possible.
-Nor does a larger relative margin guarantee the chosen response's probability increased.
+Suppose the archive frequencies of W and L were 0.2 and 0.4. They are now 0.3 and 0.3, with the remaining mass on other interpretations. The W-to-L odds rose from 1:2 to 1:1. Their ratio doubled, so the margin is $h=\log 2$. With $\beta=1$, the preference model predicts a two-thirds chance that the listener picks W in this pair. The chance of the musician **playing** W is still 0.3. The two probabilities answer different questions.
+
+Try lowering both current frequencies to 0.15. The margin stays fixed because their ratio is still one. A preference margin alone cannot tell you how often a particular interpretation will be heard.
 
 ## Derivation: DPO without counting beta twice
 

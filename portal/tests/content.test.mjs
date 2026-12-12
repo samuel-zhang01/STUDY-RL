@@ -21,6 +21,19 @@ test('all 26 weeks have complete reading, workbook and implementation paths',()=
  }
  assert.equal(new Set(docs.map(d=>d.id)).size,docs.length);
 });
+test('each companion names and links its own worked statistics example',()=>{
+ for(const week of catalog.weeks){
+  const guide=docs.find(doc=>doc.id===week.views.guide);
+  const article=parseHTML('<body>'+guide.html+'</body>').document;
+  const row=[...article.querySelectorAll('p')].find(p=>p.textContent.startsWith('Statistics companion:'));
+  const example=row?.querySelector('a');
+  assert.ok(example,guide.path);
+  const [route,fragment]=example.getAttribute('href').split('&section=');
+  assert.equal(route,guide.route);
+  const section=article.getElementById(decodeURIComponent(fragment));
+  assert.equal(section?.textContent,'Statistics bridge: '+example.textContent);
+ }
+});
 test('all equations, local reading links, figures and downloads resolve',()=>{
  assert.deepEqual(read('validation.json').mathErrors,[]);
  assert.deepEqual(read('validation.json').unresolved,[]);

@@ -36,11 +36,11 @@ Add the small-sample limitation, exact selection protocol and whether training w
 
 A p-value is a probability, under a specified null model, of a result at least as extreme as the observed one according to the chosen statistic. It is not the probability the null is true, the probability the result occurred by chance, or an effect size.
 
-If twenty independent true null hypotheses are tested at 0.05 without adjustment, the chance of at least one false rejection is
+If twenty null hypotheses are all true, each test rejects with probability exactly 0.05, and the rejection decisions are mutually independent, the chance of at least one false rejection is
 
 $$1-0.95^{20}\approx0.6415.$$
 
-This is an illustrative independent-tests calculation. Real ablations are often correlated. Predefine primary comparisons, report the whole comparison family and use a justified multiplicity or selection analysis. Showing only the smallest p-value conceals the procedure that generated it.
+The complement counts the case where all twenty tests avoid a false alarm. If each rejection probability is at most 0.05 and independence holds, 0.6415 (rounded) gives an upper bound. Real ablations are often correlated. Predefine primary comparisons, report the whole comparison family and use a justified multiplicity or selection analysis. Showing only the smallest p-value conceals the procedure that generated it.
 
 ## Absence, rare events and safety
 
@@ -65,3 +65,5 @@ Include the experiment card from the [statistics entry page](README.md#the-exper
 3. Evaluation sampled from that target, or a justified transport model with explicit assumptions and sensitivity checks. Reusing the same synthetic task does not establish that extension.
 
 </details>
+
+Return to the [delivery example across the course](../LEARNING_PATH.md#one-delivery-decision-across-the-course). Write one sentence for the expected permit cost across departures and another for the maximum cost on a single departure. Which claim can a budget on the mean support?

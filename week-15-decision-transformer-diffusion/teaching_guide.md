@@ -14,9 +14,9 @@
 
 Use this guide for returns-to-go, causal masking, and the diffusion noising exercise.
 
-**Statistics companion:** [Conditioning on a lucky return can select a worse action](../docs/statistics/01-probability-conditioning.md) · [Related foundation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Conditioning on a lucky return can select a worse action](#statistics-bridge-conditioning-on-a-lucky-return-can-select-a-worse-action) · [Probability and conditioning](../docs/statistics/01-probability-conditioning.md) · [Regression and validation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Check the return-to-go convention and causal mask, then distinguish conditioning on a recorded return from controlling future environmental luck.
+**Start here.** Check the return-to-go convention and causal mask, then distinguish conditioning on a recorded return from controlling future environmental luck.
 
 ## Learning bridge
 
@@ -32,7 +32,7 @@ It proves nothing about achieving 10. The conditional model must extrapolate bey
 
 </details>
 
-**Carry it onward:** [Model-based RL](../week-16-model-based/teaching_guide.md) explicitly learns predicted consequences and lets a planner question them.
+**Carry it onward:** [Week 16](../week-16-model-based/teaching_guide.md) asks a question the diary predictor was never trained to answer. If the traveler chooses a different action now, what next state and reward does a learned dynamics model predict?
 
 
 ## Choose your explanation depth
@@ -85,15 +85,9 @@ From week 14, retain the distinction between examples present in a dataset and u
 
 ## Analogy: following a travel diary with a remaining budget
 
-A travel diary records daily location, choices, and eventual satisfaction.
-DT predicts what choice appeared next in diaries with a specified remaining satisfaction total.
-History maps to the itinerary prefix; the return token maps to the remaining target.
-The causal mask prevents looking at tomorrow's recorded choice while predicting today's.
+A travel diary records each day's location, decision and satisfaction points. To train on Monday morning's choice, show the model the trip so far, Monday's location and the eventual total from Monday onward. Hide Monday's action and everything that follows it in the token sequence. During training the total comes from a completed trip. At deployment the traveler supplies a desired total.
 
-**Limit:** successful trips may have benefited from good weather rather than good decisions.
-Choosing actions associated with high satisfaction does not cause the weather to repeat.
-A desired-return token is a conditioning input, not a guarantee that the target is attainable.
-This distinction is particularly important for recommendations based on historical human outcomes.
+Suppose a traveler asks for 10 more points and Monday earns $-1$. With undiscounted points Tuesday's target becomes 11. That higher number records a shortfall. It offers no evidence that the bad day improved Tuesday's prospects. If the best diaries all enjoyed unusual weather, copying their actions need not reproduce their scores. Interpreting the conditional distribution requires knowing how those diaries were selected.
 
 ## Derivation: returns and the supervised loss
 

@@ -313,8 +313,7 @@ and the game-result from the value head:
 \mathcal{L}(\theta) = -\sum_a \pi_{\mathrm{MCTS}}(a) \log \pi(a \mid s; \theta) + (v(s; \theta) - z)^2 + \mathrm{wd}(\theta).
 \]
 
-The training loop is a self-improvement cascade: better network produces
-better MCTS produces better self-play data produces a better network.
+Search turns the network's suggestions into a visit distribution, and completed games supply outcome labels. The next network fits these targets. Finite search, sampling and optimisation can each make the next policy weaker, so compare policies on independent games.
 
 \section{MCTS with PUCT}
 
@@ -327,7 +326,7 @@ where $Q(c)$ is the mean action-value from previous simulations (negated
 because the child's $Q$ is from the opponent's perspective), $P(c)$ is the
 prior probability from the policy network, $N(n)$ is the parent's visit
 count, $N(c)$ is the child's visit count, and $c_{\mathrm{puct}}$ is an
-exploration constant (typically $1$--$4$).
+exploration constant (typically $1$--$4$). The project takes $N(n)$ here as the sum of child visits and uses one when that sum is zero. That convention makes the prior influence the first selection.
 \end{definition}
 
 \begin{intuition}
@@ -354,14 +353,10 @@ P'(\cdot \mid s_{\mathrm{root}}) = (1 - \epsilon) P(\cdot \mid s_{\mathrm{root}}
 \]
 Typical values: the AlphaZero preprint uses $\alpha=0.3$ for chess, $0.15$ for shogi
 and $0.03$ for Go, with root noise scaled to typical legal-action counts
-(\url{https://arxiv.org/abs/1712.01815}). The noise injects exploration at the root, preventing the
-network from collapsing onto a single move.
+(\url{https://arxiv.org/abs/1712.01815}). Root noise redistributes prior mass during self-play, giving other legal moves a chance to attract simulations.
 
 \begin{pitfall}
-Forgetting the Dirichlet noise is the most common AlphaZero bug. Without
-it, the policy network gets trained only on its own preferences, never
-explores alternatives, and converges to a sub-optimal fixed point. Root noise is one exploration mechanism; PUCT and sampling from
-root visits also affect which moves are explored.
+Mix noise over legal root moves only and renormalise the prior on those moves. With a finite budget, positive prior mass does not guarantee a visit. PUCT and sampling from root visits also influence which actions enter the training data.
 \end{pitfall}
 
 \section{Training loss}

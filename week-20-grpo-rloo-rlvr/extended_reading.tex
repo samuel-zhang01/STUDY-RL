@@ -63,6 +63,17 @@ Start with exact arithmetic and malformed-answer tests before running optimisati
 \section*{Statistics reading bridge}
 \textbf{Zero-sum coefficients do not imply a zero policy gradient.} Read variance of products/sums with the complete estimator visible. Reconstruct one RLOO baseline identity, then compare full score-weighted gradient samples over independent groups; coefficient variance alone cannot rank full estimators.
 
+\paragraph{Does another attempt buy the same precision?} Take two
+gradient estimates for one puzzle, each with variance one. Use the
+variance-of-a-sum identity to find the variance of their mean when their
+covariance is zero, then when it is $0.6$.
+
+The two terms contribute $(1+1+2\,\mathrm{Cov})/4$, giving $0.5$ and
+$0.8$. The shared puzzle matters. Even conditionally independent attempts
+can share an easy or hard prompt. RLOO terms additionally reuse one
+another's rewards. To estimate uncertainty across prompts, retain the
+group identity when you aggregate estimates.
+
 \textbf{Checked textbook locations:} Siegrist \S~\S~4.3, 4.5, 6.2, PDF pp.460, 478, 817. \url{https://stats.libretexts.org/@go/page/10160}. These locations support the probability and estimation concepts; the algorithm-specific results remain attributed to the primary readings above. The course source catalog distinguishes the original textbook from its supplied instructor manual and records PDF-viewer pagination.
 
 \end{document}

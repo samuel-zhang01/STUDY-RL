@@ -15,9 +15,9 @@
 Use with [the workbook](workbook.ipynb) and [the notes](notes.tex).
 The key distinction is between a scalar loss and its parameter gradient.
 
-**Statistics companion:** [An unbiased policy-gradient sample can still be mostly noise](../docs/statistics/02-expectation-variance.md) · [Related foundation](../docs/statistics/03-sampling-uncertainty.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [An unbiased policy-gradient sample can still be mostly noise](#statistics-bridge-an-unbiased-policy-gradient-sample-can-still-be-mostly-noise) · [Expectation and variance](../docs/statistics/02-expectation-variance.md) · [Sampling uncertainty](../docs/statistics/03-sampling-uncertainty.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Enumerate the two-action score-function gradient and check the ascent/loss sign, then add a baseline and explain its action-independence condition.
+**Start here.** Enumerate the two-action score-function gradient and check the ascent/loss sign, then add a baseline and explain its action-independence condition.
 
 ## Learning bridge
 
@@ -63,11 +63,11 @@ Week 08 will replace complete returns with bootstrapped advantage estimates.
 | Knobs that change those fractions | Parameters $\theta$ |
 | Prize revealed after a ticket is drawn | Return $G$ |
 | Sensitivity of its log chance | Score $\nabla_\theta\log\pi_\theta(a\mid s)$ |
-| Prize above a reference level | Advantage $G-b(s)$ |
+| Prize above a reference level | Centred return $G-b(s)$ |
 
-The update changes how likely similar choices will be in future.
-**Limit:** RL actions also change future states; the one-draw lottery omits that.
-A baseline is a reference for gradient estimation, not an extra reward from the environment.
+One ticket colour pays 4 and the other pays 0. The first colour has probability $p=1/4$ controlled by a logit $\theta$, so $dp/d\theta=p(1-p)$. Its log-probability score is $1-p=3/4$; the other colour's is $-p=-1/4$. A winning draw contributes $(3/4)4=3$ to the gradient estimate; the other draw contributes 0. Their mean is $(1/4)3=0.75$, exactly the derivative of the expected prize $4p$.
+
+**What happens to a losing ticket?** Subtract the expected prize, $b=1$. The losing draw now contributes $(-1/4)(0-1)=1/4$: making the winning colour likelier also makes a worse-than-average outcome less likely. Averaging both possible draws still gives 0.75. In a multi-step task, $G-V^\pi(s)$ estimates the advantage of the sampled action in conditional expectation. A different action-independent baseline can still centre the gradient. [Week 8](../week-08-a2c-gae-trpo/teaching_guide.md) estimates that reference value at successive states.
 
 ## Derivation: the likelihood-ratio gradient, one step at a time
 

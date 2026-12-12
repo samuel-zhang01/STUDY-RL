@@ -157,7 +157,7 @@ Given relevances $\mathrm{rel}_1, \dots, \mathrm{rel}_K$ at positions $1, \dots,
 \NDCG@K(\pi) = \frac{\DCG@K(\pi)}{\IDCG@K},
 \]
 where the ideal $\IDCG@K$ is $\DCG@K$ of the relevance-sorted ranking.
-$\NDCG@K \in [0, 1]$.
+With nonnegative relevances and positive ideal gain, $\NDCG@K \in [0,1]$. If all relevances are zero, the ratio is undefined. The project assigns that query a score of zero when averaging.
 \end{definition}
 
 \section{Counterfactual Learning-To-Rank}
@@ -165,10 +165,10 @@ $\NDCG@K \in [0, 1]$.
 \begin{theorem}[IPS-LTR unbiasedness]
 For a fully-ranked, examination-model PBM, let $c_k^{(\pi_b)}$ be the
 observed click on position $k$ of the logger's ranking $\pi_b(q)$.
-The estimator
+Assume that every target item appears in the logger's full ranking and its logged position has positive examination probability. The estimator
 \[
 \hat U(\pi) = \frac{1}{n} \sum_{i=1}^n \sum_{k: a_k^{(\pi_b)} \in \pi(q_i)}
-\frac{c_k^{(\pi_b)}(q_i)}{p_{k_b(i)}}
+\frac{c_k^{(\pi_b)}(q_i)}{p_k}
 \]
 is unbiased for $U(\pi) = \E_q \sum_a \mathbb{1}\{a \in \pi(q)\} \rho(a, q)$
 (the ``relevance reach'').
@@ -187,13 +187,10 @@ Restricting to items also in $\pi(q_i)$ and summing recovers $\sum_a \mathbb{1}\
 \end{proof}
 
 \begin{intuition}
-You can read IPS-LTR as: ``each click is worth more if the user could
-barely see the item it was on''. A click at rank 50 is much more
-informative about relevance than a click at rank 1.
+For a fixed item with relevance $\rho$ at a position examined with probability $p$, a click has probability $p\rho$. Therefore $C/p$ has mean $\rho$ and variance $\rho/p-\rho^2$. A rare click receives more weight, and at fixed positive relevance the estimate becomes noisier as $p$ falls. To estimate expected clicks at a proposed position $j$, use $p_j C/p$. Summing unweighted relevance over the same full item set cannot distinguish its permutations.
 \end{intuition}
 
-The variance of IPS-LTR explodes when $\pi_b$ shows low-relevance items at
-deep ranks (small $p_k$, near-zero clicks, huge importance weights). SNIPS,
+Small examination probabilities can make the variance large for items with nonnegligible relevance. SNIPS,
 DR, and propensity-clipping all carry over from Week 11. The Joachims line
 of work (2017--2024) primarily refines this estimator: dual learning (Ai
 et al.\ 2018) jointly estimates $p_k$ and $\rho$; cascade-CLTR (Vardasbi
@@ -1071,10 +1068,7 @@ s(c_1, r) = c_1 \cdot r = 2, \quad s(c_2, r) = 1, \quad s(c_3, r) = 1.
 The retriever ranks $c_1 \succ c_2 \succeq c_3$. The Jaccard ground truth:
 $J(c_1, r) = 2/2 = 1.0$, $J(c_2, r) = 1/3 = 0.33$, $J(c_3, r) = 1/3 = 0.33$.
 The retrieval is perfect at position 1 but cannot break the tie at
-positions 2--3 (and there is no information to break it without further
-features). This is exactly when a contextual bandit reranker helps:
-post hoc, the LinTS posterior learns from logged hire decisions that $c_2$
-beats $c_3$ (or vice versa) on this requisition family.
+positions 2--3 using the dot product alone. The original feature vectors differ, so a reranker retaining those differences could learn an outcome difference if the log covers both candidates and their outcome probabilities really differ. A reranker receiving only the tied scalar scores has no such distinguishing information.
 
 \section{Worked example 2: IPS-LTR weighting}
 

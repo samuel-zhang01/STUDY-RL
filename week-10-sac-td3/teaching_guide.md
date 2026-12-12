@@ -14,9 +14,9 @@
 
 Use this guide for exercises 1–5 before running a continuous-control experiment.
 
-**Statistics companion:** [The minimum of two unbiased critics can be biased](../docs/statistics/02-expectation-variance.md) · [Related foundation](../docs/statistics/04-intervals-comparisons.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [The minimum of two unbiased critics can be biased](#statistics-bridge-the-minimum-of-two-unbiased-critics-can-be-biased) · [Expectation and variance](../docs/statistics/02-expectation-variance.md) · [Intervals and comparisons](../docs/statistics/04-intervals-comparisons.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Check the continuous-action density/Jacobian, then distinguish stochastic SAC targets from TD3 action smoothing and twin-critic selection.
+**Start here.** Check the continuous-action density/Jacobian, then distinguish stochastic SAC targets from TD3 action smoothing and twin-critic selection.
 
 ## Learning bridge
 
@@ -32,7 +32,7 @@ The new density at 2a is half the old density at a; differential entropy increas
 
 </details>
 
-**Carry it onward:** [Week 11](../week-11-contextual-bandits-ope/teaching_guide.md) deliberately returns to a one-step decision so you can study logged evidence without continuous-control complexity.
+**Carry it onward:** [Week 11](../week-11-contextual-bandits-ope/teaching_guide.md) keeps the travel diary but changes the question. How can trips collected under the old route mix estimate the return of a new mix before anyone drives it?
 
 
 ## Mechanism at a glance
@@ -56,15 +56,9 @@ The new ingredient is an entropy term, whose value depends on using the correct 
 
 ## Analogy: choosing several commuting routes
 
-A commuter prefers short journeys but keeps some variation among good routes.
-The route cost maps to negative $Q$; willingness to vary maps to temperature $\alpha$.
-Two skeptical journey-time forecasts map to the twin critics.
-A reusable travel diary maps to the replay buffer.
+Two routes take 30 and 32 minutes. Suppose reward is minus travel time, the trip ends on arrival, and the two routes differ only in duration. For two discrete choices, SAC's soft optimum gives the shorter route odds of $\exp(2/\alpha)$ to one. Set $\alpha=2/\log 2$ minutes and the shorter route gets probability $2/3$. Halve the temperature and its odds rise to four to one. Temperature buys variation at a price measured in the same units as return.
 
-**Limit:** entropy rewards distributional spread, not knowledge acquisition or fairness.
-Randomizing equally between two dangerous routes is still dangerous.
-Continuous entropy also changes with the units of the action coordinates.
-A density can exceed one even though the probability of any measurable event is at most one.
+Now replace the two routes with a continuous departure time. The actor samples that time and the replay buffer stores past trips. If two critics forecast returns of $-30$ and $-32$, their minimum uses the slower forecast. Both SAC and TD3 can use this precaution. TD3 smooths the critic's target by perturbing its next action, whereas SAC rewards the spread of the policy itself. In continuous time a density depends on the units used, so a density value alone cannot tell you the probability of leaving in a given interval.
 
 ## Derivation: why a softmax appears
 

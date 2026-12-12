@@ -83,3 +83,16 @@ def test_is_variance_bound_holds():
     r = rng.standard_normal(200)
     v, ub = S.exercise_8_is_variance_bound(p_t, p_b, r)
     assert v <= ub + 1e-9
+
+
+def test_is_variance_uses_exact_logged_propensities_and_checks_support():
+    # These small but valid probabilities give ordinary weights 1 and 3.
+    v, bound = S.exercise_8_is_variance_bound([1e-16, 3e-16], [1e-16, 1e-16], [1, 1])
+    assert np.isclose(v, 1) and np.isclose(bound, 9)
+    assert S.exercise_8_is_variance_bound([0, 0], [0.25, 0.5], [1, 2]) == (0, 0)
+    with np.testing.assert_raises_regex(ValueError, "logged"):
+        S.exercise_8_is_variance_bound([0.5], [0], [1])
+    with np.testing.assert_raises_regex(ValueError, "finite returns"):
+        S.exercise_8_is_variance_bound([0.5], [0.5], [np.nan])
+    with np.testing.assert_raises_regex(ValueError, "no observed target overlap"):
+        S.exercise_5_weighted_is([1, 2], [0, 0], [0.25, 0.5])

@@ -5,6 +5,7 @@ import os
 import sys
 
 import numpy as np
+import pytest
 
 HERE = os.path.dirname(__file__)
 WEEK = os.path.dirname(HERE)
@@ -61,7 +62,10 @@ def test_ess():
     w = np.ones(100)
     assert abs(exercise_7_ess(w) - 100.0) < 1e-9
     w2 = np.array([10.0] + [0.0] * 99)
-    assert exercise_7_ess(w2) < 2.0
+    assert exercise_7_ess(w2) == 1.0
+    assert exercise_7_ess(w * 1e-200) == 100.0
+    with pytest.raises(ValueError, match="no observed target overlap"):
+        exercise_7_ess(np.zeros(3))
 
 
 def test_switch_dr():

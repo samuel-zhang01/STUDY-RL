@@ -15,9 +15,9 @@
 Use with [the workbook](workbook.ipynb) and [the notes](notes.tex).
 For each Rainbow component, identify the mathematical object it changes.
 
-**Statistics companion:** [A return distribution is not an uncertainty interval for its mean](../docs/statistics/02-expectation-variance.md) · [Related foundation](../docs/statistics/04-intervals-comparisons.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [A return distribution is not an uncertainty interval for its mean](#statistics-bridge-a-return-distribution-is-not-an-uncertainty-interval-for-its-mean) · [Expectation and variance](../docs/statistics/02-expectation-variance.md) · [Intervals and comparisons](../docs/statistics/04-intervals-comparisons.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Compute a distributional target or projection, then explain what its atoms represent before comparing Rainbow components.
+**Start here.** Compute a distributional target or projection, then explain what its atoms represent before comparing Rainbow components.
 
 ## Learning bridge
 
@@ -62,6 +62,10 @@ That is distinct from correcting which actions a behaviour policy logged.
 | Separate general topic difficulty from answer-specific differences | Dueling head |
 | Use another estimate to grade the answer you selected | Double DQN |
 | Track several possible scores rather than one mean | Distributional value head |
+
+Take [last week's replay card](../week-05-dqn/teaching_guide.md), with reward 1, discount $1/2$, and target-network scores $(2,4)$ for the next actions. Today's online scores are $(5,4)$. Which score goes on the sheet? Vanilla DQN takes the target network's maximum, 4, giving target 3. Double DQN lets the online network select the *first* action, then reads the target network's score for that action, 2. Its target is $1+(1/2)2=2$. The two methods saw the same experience. They disagree about who gets to choose the answer being graded.
+
+Prioritised replay asks a separate question about the stack: how often will this card be drawn? Changing that sampling frequency alone leaves both target calculations above intact. [Week 7](../week-07-policy-gradients/teaching_guide.md) turns from ranking answers by return to adjusting the probability of choosing each answer.
 
 **Limit:** a large mistake may reflect irreducible reward noise, not a useful
 learning opportunity. Repeatedly selecting it can waste the entire practice budget.

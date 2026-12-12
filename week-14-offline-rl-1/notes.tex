@@ -163,9 +163,7 @@ pushes down actions overweighted by $\mu$ relative to the log; it cannot,
 by itself, prove a policy-value bound for every target policy.
 
 \begin{pitfall}
-Setting $\alpha$ too large makes the policy degenerate to imitation; too small lets
-extrapolation error in. The standard recipe is to \emph{tune $\alpha$ with a
-Lagrangian} on the budget $\mathcal{B}_\mathrm{CQL} = \log Z - \E_{\pi_\beta} Q \leq \tau$.
+Increasing $\alpha$ lets the conservative term dominate value fitting. Its gradient favours matching the softmax of critic scores to logged action frequencies. A separately extracted greedy policy can still choose a single action even when the logger randomises. One way to select $\alpha$ uses a Lagrangian on the budget $\mathcal{B}_\mathrm{CQL} = \log Z - \E_{\pi_\beta} Q \leq \tau$.
 \end{pitfall}
 
 \section{IQL --- implicit Q-learning}
@@ -297,7 +295,7 @@ $a=0$ 30\%. $\gamma = 0.9$.
 True values: $Q^\star(s_0, 0) = -0.1 + 0.9 \cdot Q^\star(s_0,1) = -0.1 + 0.9 = 0.8$;
 $Q^\star(s_0, 1) = 1.0$. With $\tau = 0.7$, the expectile $V_\psi(s_0)$
 minimises $0.3(1-0.7)(V-0.8)^2+0.7(0.7)(1-V)^2$ for $0.8<V<1$, giving
-$V_\psi(s_0) = (0.09\cdot0.8+0.49\cdot1)/(0.09+0.49) = 0.96897$, above the logger-weighted average $0.94$.
+$V_\psi(s_0) = (0.09\cdot0.8+0.49\cdot1)/(0.09+0.49) \approx 0.96897$, above the logger-weighted average $0.94$.
 The AWR weights are $\exp(\beta(Q-V)) = (\exp(-0.16897 \beta), \exp(0.03103 \beta))$, so for
 $\beta=3$, the relative weight of $a=1$ vs $a=0$ is $\exp(0.6) \approx 1.82$ --- the
 relative action probability also includes the logger odds: $(0.7/0.3)\exp(0.6)\approx4.25$. A fixed temperature is a penalty choice, not a verified hard KL budget. This calculation holds $Q=Q^\star$ fixed; the coupled IQL fixed point need not equal $Q^\star$.

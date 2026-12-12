@@ -14,9 +14,9 @@
 
 Use this guide alongside exercises 4 and 6–9, then apply the distinctions in the recommendation memo.
 
-**Statistics companion:** [Position correction trades bias for uneven variance](../docs/statistics/07-importance-weighting.md) · [Related foundation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Position correction trades bias for uneven variance](#statistics-bridge-position-correction-trades-bias-for-uneven-variance) · [Importance weighting](../docs/statistics/07-importance-weighting.md) · [Regression and validation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Separate relevance, examination and click probabilities; calculate a position correction before adding fairness or two-sided matching constraints.
+**Start here.** Separate relevance, examination and click probabilities; calculate a position correction before adding fairness or two-sided matching constraints.
 
 ## Learning bridge
 
@@ -32,7 +32,7 @@ The relevance probabilities are 0.4 and 0.1. Identical observed click rates need
 
 </details>
 
-**Carry it onward:** [Multi-agent learning](../week-13-multi-agent-alphazero/teaching_guide.md) adds other decision-makers whose choices affect your outcomes.
+**Carry it onward:** [Week 13](../week-13-multi-agent-alphazero/teaching_guide.md) replaces the visitor's fixed response model with another decision-maker. When an opponent can choose what happens next, whose return should a search node store?
 
 
 ## Mechanism at a glance
@@ -55,15 +55,9 @@ Neither a large similarity score nor a high rank automatically represents a cali
 
 ## Analogy: books on a library display
 
-The librarian's catalog search maps to retrieval; arranging a short display maps to reranking.
-Eye-level shelves receive more attention: that is position-dependent examination.
-A book's appeal maps to relevance, while checkout is the observed click/outcome.
-A quiet lower shelf can hide a useful book even when its relevance is high.
+A librarian retrieves a shortlist from the catalog, then chooses a shelf for each book. Suppose half of visitors look at the low shelf, everyone looks at the eye-level shelf, and a particular book appeals to 40% of visitors who see it. Among 100 similar visits you expect 20 checkouts on the low shelf. Moving the same book to eye level predicts 40. Its appeal stayed at 40%. The difference comes entirely from how often visitors looked.
 
-**Limit:** real users compare items and change attention after earlier clicks.
-The simple position-bias model assumes an item's examination probability depends only on its position.
-It does not model competition, trust in the ranking, or two-sided capacity constraints.
-A candidate/job assignment is more than a set of independent ranked lists.
+This gives two uses for the same checkout. Dividing a low-shelf checkout by $0.5$ estimates appeal. Multiplying that result by the proposed shelf's examination probability estimates checkouts there. The large weight means the observer missed many opportunities. It also makes the estimate noisier. If visitors stop looking as soon as they take a book, moving a popular book changes which other books get examined. The independent, position-only calculation then needs a different examination model.
 
 ## Derivation: change examination position, not item identity
 

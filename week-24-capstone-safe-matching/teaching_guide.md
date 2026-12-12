@@ -15,9 +15,9 @@
 Use alongside [the notes](notes.tex) and [the workbook](workbook.ipynb).
 This is a synthetic educational matching problem, not a validated production hiring system.
 
-**Statistics companion:** [A small subgroup can dominate uncertainty in a safety audit](../docs/statistics/04-intervals-comparisons.md) · [Related foundation](../docs/statistics/09-statistical-claims.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [A small subgroup can dominate uncertainty in a safety audit](#statistics-bridge-a-small-subgroup-can-dominate-uncertainty-in-a-safety-audit) · [Intervals and comparisons](../docs/statistics/04-intervals-comparisons.md) · [Statistical claims](../docs/statistics/09-statistical-claims.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Freeze the capstone policy and eligibility rules, define reward and cost metrics, then audit held-out groups with their own denominators.
+**Start here.** Freeze the capstone policy and eligibility rules, define reward and cost metrics, then audit held-out groups with their own denominators.
 
 ## Learning bridge
 
@@ -33,7 +33,7 @@ A supported reward estimate still needs valid logging assumptions; measured aver
 
 </details>
 
-**Carry it onward:** [Week 25](../week-25-synthetic-ats-rl-audit/teaching_guide.md) turns this evidence table into a bounded application audit.
+**Carry it onward:** The audit so far records an offer or a skip. In [Week 25](../week-25-synthetic-ats-rl-audit/teaching_guide.md) a selector chooses one item from an eligible shortlist. Keep the executed-action probability from Week 23, then ask whether the proposed item was even on the logged shortlist.
 
 
 ## Choose your explanation depth
@@ -92,9 +92,11 @@ Suppose a restaurant logged which meal it offered and whether the customer enjoy
 | Customer and available meal | Context: job and candidate features |
 | Offer or skip | Binary action |
 | Whether an offered meal was enjoyed | Observed action-dependent reward |
-| Probability the old restaurant offered it | Logging propensity |
+| Probability the old rule assigned to the recorded offer or skip | Logging propensity |
 | New offering rule | Target policy |
 | Budget on unequal offering rates | Chosen population constraint |
+
+For one kind of customer, the old menu rule offered a dish with probability 0.2 and the new rule would offer it with probability 0.6. An offer row carries weight $0.6/0.2=3$. A skip row for the same kind of customer carries weight $0.4/0.8=0.5$. Under the old rule, the expected total weight per customer is $0.2(3)+0.8(0.5)=1$. This is why weighting can reconstruct the new menu's mix. If this dish was never offered to these customers, its enjoyment under an offer has no observations to reweight.
 
 A skipped meal's missing enjoyment outcome is not evidence that the meal was bad.
 In this simulator, skipping has reward zero by definition, while latent relevance is separately available.
@@ -203,7 +205,7 @@ This demonstrates uneven coverage without assuming every different score changes
   log stream; neither is used for fitting. `--no-finetune` skips the online stage
   and ranks/audits the preserved offline policy.
 - `calibration_curve` receives policy recommendation probabilities versus relevance labels.
-  Decision probabilities are not predicted outcome probabilities; a diagonal is not required by RL.
+  A policy may assign a low selection probability even to a relevant candidate. Read each occupied bin as a fraction of its own observations. An empty bin has no measurable rate.
 
 For 40 recommendations among 100 group-0 contexts and 20 among 50 group-1 contexts,
 DP gap is `|0.4−0.4|=0`. Raw recommendation counts differ but conditional rates agree.

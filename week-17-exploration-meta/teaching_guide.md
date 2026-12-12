@@ -15,9 +15,9 @@
 Read this beside [the notes](notes.tex), then attempt [the workbook](workbook.ipynb).
 The numerical examples below are constructed teaching cases, not training results.
 
-**Statistics companion:** [Adaptation steps are not independent new tasks](../docs/statistics/04-intervals-comparisons.md) · [Related foundation](../docs/statistics/08-adaptive-data.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Adaptation steps are not independent new tasks](#statistics-bridge-adaptation-steps-are-not-independent-new-tasks) · [Intervals and comparisons](../docs/statistics/04-intervals-comparisons.md) · [Adaptive data](../docs/statistics/08-adaptive-data.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Separate novelty reward from task reward, then specify what information is available during adaptation and evaluate on held-out tasks.
+**Start here.** Separate novelty reward from task reward, then specify what information is available during adaptation and evaluate on held-out tasks.
 
 ## Learning bridge
 
@@ -33,7 +33,7 @@ The novel room wins the augmented objective, 2 versus 1. The known room wins the
 
 </details>
 
-**Carry it onward:** [RLHF](../week-18-rlhf-ppo-llm/teaching_guide.md) changes the action to a token and the reward source to a response-level judgement.
+**Carry it onward:** [Week 18](../week-18-rlhf-ppo-llm/teaching_guide.md) also trains with an extra reward signal. Now the signal comes from preferences over complete answers. Which part of the token reward comes from that preference model, and which part limits departure from a reference policy?
 
 
 ## Choose your explanation depth
@@ -86,27 +86,9 @@ For that, hold the task distribution and adaptation data budget fixed.
 
 ## Analogy: a museum notebook and an adjustable bicycle
 
-Imagine visiting a museum with a notebook of sketches.
+A museum issues a permanent, arbitrary sketch for every exhibit. Each time you visit, you try to draw its sketch from memory. The fixed sketch is RND's target, your drawing is the predictor, and the sum of squared differences is the bonus. If practice halves each discrepancy, the bonus falls to one quarter. A new poster can still produce a bigger bonus than the museum's most informative exhibit. Prediction error measures what your predictor has learned about these inputs. [RND, section 2.2](https://arxiv.org/html/1810.12894v1)
 
-| Everyday object | Mathematical counterpart |
-|---|---|
-| Exhibit and its permanent identification sketch | Observation `s` and frozen target `f(s)` |
-| Your attempt to copy its sketch from memory | Predictor `g_phi(s)` |
-| Squared copying error | RND intrinsic reward |
-| Revisiting and practising the sketch | Predictor training on visited observations |
-
-The analogy stops at usefulness: an unfamiliar poster is not necessarily an important exhibit.
-RND error can reflect generalisation, capacity, or optimisation problems as well as novelty.
-Changing irrelevant pixels can keep presenting difficult inputs to a finite predictor.
-The target is random at initialisation, but deterministic when the same input returns.
-That removes stochastic target noise; it does not prove every novelty signal is useful.
-This distinction is central to [the RND paper, section 2.2](https://arxiv.org/html/1810.12894v1).
-
-MAML is more like choosing bicycle adjustments before renting it to many riders.
-The shared starting setup is `theta`; a rider's adjustments are the inner update.
-Comfort after adjustment is the outer objective.
-A setup that is best before adjustment need not be best after adjustment.
-Unlike the analogy, real MAML differentiates through the adjustment procedure.
+For MAML, imagine choosing a shared starting saddle height for a bicycle shop. Each rider makes one adjustment using a short trial ride. Judge the starting height by comfort on a second ride **after** that adjustment. The first ride corresponds to support data, the second to query data. The outer gradient follows how a change in starting height changes both the starting point and the adjustment. Evaluating the starting height before anyone rides answers a different question.
 
 ## Derivation: the gradient through one adaptation step
 
@@ -158,10 +140,10 @@ Use squared error `L(p) = ||p-f(s)||²` and learning rate `eta = 0.25`.
 5. If extrinsic reward is zero and curiosity weight is `0.1`, the shaped reward
    changes from `0.2` to `0.05` on the next evaluation of this observation.
 
-**Interpret.** The residual shrank by a factor of four.
+**Interpret.** Each residual component halved. Its squared norm fell from 2 to 0.5, a factor of four.
 In this simple parameterisation, `p'−f = (1−2 eta)(p−f)`.
 Thus the error contracts only when `0 < eta < 1`.
-At `eta = 1`, the prediction overshoots to `(2,−2)` and the error remains `2`.
+At `eta = 1`, the prediction overshoots to `(2,−2)` and the squared error remains `2`.
 At `eta = 1.1`, the error becomes `2(−1.2)² = 2.88`.
 A frozen target alone does not guarantee monotone optimisation.
 

@@ -15,9 +15,9 @@
 Use with [the workbook](workbook.ipynb) and [the notes](notes.tex).
 Track reward timing and visit timing separately throughout this week.
 
-**Statistics companion:** [Four completed episodes are four units, not every visit](../docs/statistics/03-sampling-uncertainty.md) · [Related foundation](../docs/statistics/05-resampling-dependence.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Four completed episodes are four units, not every visit](#statistics-bridge-four-completed-episodes-are-four-units-not-every-visit) · [Sampling uncertainty](../docs/statistics/03-sampling-uncertainty.md) · [Resampling and dependence](../docs/statistics/05-resampling-dependence.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Compute returns backward, select first visits forward, and average one state-action return per contributing episode before adding off-policy weights.
+**Start here.** Compute returns backward, select first visits forward, and average one state-action return per contributing episode before adding off-policy weights.
 
 ## Learning bridge
 
@@ -66,9 +66,9 @@ expected returns. Unvisited states have no MC estimate yet.
 | Old dispatcher's rules | Behaviour policy $b$ |
 | New dispatcher's rules | Target policy $\pi$ |
 
-You can evaluate a depot by averaging the remainder of completed trips.
-**Limit:** two visits on the same trip are not two independent trips.
-Reweighting old trips also cannot reveal routes that the old dispatcher never took.
+Recover [the map calculation](../week-02-bellman-dp/teaching_guide.md) after losing the map. Each trip earns 1 at departure. The market pays 4 one step later and the depot pays 0. With $\gamma=1/2$, a completed market trip is worth 3 and a depot trip is worth 1. The log records market, market, depot, market. Their average is $(3+3+1+3)/4=2.5$. A second log with two of each gives 2. Neither log changes the dispatch rule. The sample varies because the destinations vary.
+
+**Where the log runs out.** Repeated visits to the same depot share later events within a trip. Count independent trips when estimating sampling uncertainty. A road missing from these four records might appear tomorrow. A road the old dispatcher *never permits* has zero probability under the behaviour policy. Importance weighting cannot evaluate a target policy that needs that road from those logs alone. [Week 4](../week-04-td-sarsa-q/teaching_guide.md) asks how much can be learned from the first leg before a trip finishes.
 
 ## Derivation: returns and the first-visit estimator
 
@@ -174,8 +174,7 @@ The counterexample is exact enumeration, not a simulation artefact.
 - `exercise_3_blackjack_mc_control` explicitly implements **every-visit** control.
 - `exercise_4_ordinary_is` and `exercise_5_weighted_is` accept per-row
   probabilities. For trajectories, provide the full trajectory action products.
-- `exercise_7_offpolicy_recruitment` accumulates those products; it implements
-  trajectory IS, despite an older section comment mentioning per-decision IS.
+- `exercise_7_offpolicy_recruitment` uses one full action-probability product per trip. Per-decision IS would instead weight each reward by the prefix ending at its action.
 - [recruitment.py](project/recruitment.py) is a simulator: the oracle samples the
   target directly. A logged production dataset has no such free oracle.
 
@@ -209,7 +208,7 @@ Under support and the correct behaviour probabilities, $E_\mu[wR]=E_\pi[R]$ and 
 
 </details>
 
-**Try it in Jupyter:** jump to [`exercise_5_weighted_is` in the workbook](workbook.ipynb#cell-22), then run the setup cells above it. Expected answers are 1 and 2/3 for the two estimators. A result of zero from an all-zero-weight sample must be labelled a missing-information convention, not a measured policy value.
+**Try it in Jupyter:** jump to [`exercise_5_weighted_is` in the workbook](workbook.ipynb#cell-22), then run the setup cells above it. Expected answers are 1 and 2/3 for the two estimators. If all observed weights are zero, ordinary IS computes an empirical estimate of zero. Weighted IS has a zero denominator and raises `ValueError`. This sample alone cannot establish the target-policy value.
 
 ## Notebook investigation: separate visit order from return computation
 

@@ -14,9 +14,9 @@
 
 Use this guide before Gaussian KL, lambda-return, and the world-model exercises.
 
-**Statistics companion:** [Shared model bias can hide behind ensemble agreement](../docs/statistics/02-expectation-variance.md) · [Related foundation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Shared model bias can hide behind ensemble agreement](#statistics-bridge-shared-model-bias-can-hide-behind-ensemble-agreement) · [Expectation and variance](../docs/statistics/02-expectation-variance.md) · [Regression and validation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Compute a short imagined return with the correct continuation masks, then compare imagined rewards and state predictions with held-out real transitions.
+**Start here.** Compute a short imagined return with the correct continuation masks, then compare imagined rewards and state predictions with held-out real transitions.
 
 ## Learning bridge
 
@@ -32,7 +32,7 @@ The gap is 1+0.9+0.9²=2.71. Even this simple per-step reward error compounds; t
 
 </details>
 
-**Carry it onward:** [Exploration and meta-learning](../week-17-exploration-meta/teaching_guide.md) ask which real experience to collect and how to adapt to a changed task.
+**Carry it onward:** [Week 17](../week-17-exploration-meta/teaching_guide.md) puts the agent back in the real environment. Compare a world model's error on a future observation with a curiosity predictor's error on the fixed features of an observation it has already reached.
 
 
 ## Choose your explanation depth
@@ -82,22 +82,15 @@ The critic remains important because imagination stops at a finite horizon.
 
 ## Analogy: a flight simulator built from flight logs
 
-The simulator's memory of recent controls maps to deterministic state $h_t$.
-Uncertain hidden conditions map to stochastic latent $z_t$.
-A new instrument reading maps to observation $o_t$, which updates the posterior.
-Flying without new real readings maps to imagination under the prior.
-The actor chooses controls; reward and continuation heads predict the consequences.
+A flight simulator built from logs remembers recent controls and keeps a belief about hidden wind. Suppose the prior probability of wind is $0.2$. An instrument flashes on $80\%$ of windy flights and $10\%$ of calm flights. Out of 100 comparable flights, expect 16 windy flashes and eight calm ones. After a flash the posterior wind probability is $16/24=2/3$. The real reading supplied information. A flash invented inside the simulator supplies no new observation about the actual flight.
 
-**Limit:** collecting more simulator hours does not repair a simulator with incorrect physics.
-A controller can learn to exploit its errors, especially outside the recorded flight envelope.
-Low observation reconstruction error alone does not establish accurate action consequences or long-run value.
-Latent predictions from observational human data are not automatically causal intervention models.
+In the project's recurrent state-space model the prior predicts a latent distribution from history, and the posterior also receives an observation. The binary wind calculation illustrates that distinction. Imagine three steps with a systematic reward overestimate of $0.2$ per step, discount $0.9$ and otherwise exact predictions. The imagined return is already high by $0.2(1+0.9+0.9^2)=0.542$. More simulated flights can measure that biased mean very precisely.
 
 ## Derivation: where the world-model objective comes from
 
 Write $y_t=(o_t,r_t,c_t)$ for consistently indexed prediction targets.
 Condition on the action history, and let $q(z_{1:T}|y,a)$ be a posterior approximation.
-Assume the model's conditional factorization and positive densities where the posterior has support.
+For these steps assume positive finite evidence, common latent support for the joint and the approximate posterior at the observed history, and finite expectations of the displayed log densities. Nondegenerate Gaussian latent factors have common support. If the approximate posterior assigns zero probability to a region with positive joint mass, Step 1 misses that region. If it puts mass where the joint density vanishes, the log bound can be negative infinity.
 Use $z$ here to avoid confusing the latent with an environment state named s.
 
 1. Insert the posterior density inside the evidence integral:

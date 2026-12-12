@@ -18,9 +18,9 @@ These calculations are illustrative fixtures, not claims about a trained languag
 **Practical companion:** [LLM post-training lab, lessons 1–3](../llm-lab/README.md)
 adds real pretrained-model LoRA SFT, completion masks, save/reload, and NVIDIA QLoRA.
 
-**Statistics companion:** [Twenty preference pairs may contain only two prompt units](../docs/statistics/05-resampling-dependence.md) · [Related foundation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Twenty preference pairs may contain only two prompt units](#statistics-bridge-twenty-preference-pairs-may-contain-only-two-prompt-units) · [Resampling and dependence](../docs/statistics/05-resampling-dependence.md) · [Regression and validation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Track token log-probabilities, reference KL and sequence reward separately, then evaluate a frozen policy on prompts excluded from selection.
+**Start here.** Track token log-probabilities, reference KL and sequence reward separately, then evaluate a frozen policy on prompts excluded from selection.
 
 ## Learning bridge
 
@@ -36,7 +36,7 @@ The sample log ratio is log(0.5/0.25)=log(2). KL is the policy expectation over 
 
 </details>
 
-**Carry it onward:** [DPO](../week-19-dpo-zoo/teaching_guide.md) uses chosen/rejected pairs to train relative odds directly.
+**Carry it onward:** [Week 19](../week-19-dpo-zoo/teaching_guide.md) retains the frozen reference. Compare two responses to the same prompt and the prompt-specific normalizing constant cancels, leaving relative log odds that can be trained directly on preferences.
 
 
 ## Choose your explanation depth
@@ -89,22 +89,9 @@ You need logarithms, conditional probability, and the backward GAE recursion.
 
 ## Analogy: writing with two kinds of feedback
 
-A writing tutor gives one score for a whole paragraph.
-A style guide describes which continuations are usual after each prefix.
+A writing tutor grades a whole draft. A style guide gives probabilities for possible next words. During drafting, an earlier version of the writer produced the words you recorded. These give three distinct quantities at a particular prefix. Suppose the old writer assigned the chosen token probability $0.5$, the style guide assigned $0.25$, and the writer now assigns $0.6$.
 
-| Analogy | RLHF quantity |
-|---|---|
-| Paragraph written so far | State `s_t = (x,y_<t)` |
-| Next word choice | Token action `y_t` |
-| Tutor's final score | Terminal reward-model score `r_phi(x,y)` |
-| Style guide | Frozen reference `q` |
-| Writer who produced the draft | Rollout policy `p_old` |
-| Expected remaining score | Value estimate `V(s_t)` |
-
-The tutor's score is a learned proxy, not an objective measure of truth.
-The reference need not be correct or harmless; it is simply a regularisation anchor.
-A sampled continuation can be **less** likely under the current policy than under the guide.
-Its log-ratio is then negative, even though the distributional KL is nonnegative.
+For this stored rollout, charge the sampled token a shaping reward of $-\beta\log(0.5/0.25)=-\beta\log 2$. Keep that reward fixed during the PPO update. The PPO ratio compares the current writer with the writer that generated the draft, giving $0.6/0.5=1.2$. The tutor's separate score arrives once at the end. It judges the response as a whole and cannot by itself identify the word responsible. A token less likely under the writer than under the reference can receive positive shaping reward even though the distributional KL penalty is nonpositive in expectation.
 
 ## Derivation: chain rule, sampled penalty, expected KL
 

@@ -648,10 +648,12 @@ rather than a hyperparameter. But the formalism is not magical:
         task --- effectively gaming the constraint. Recommended defence:
         \emph{multiple} cost channels, each capturing one slice of the
         intended safety property (rate, severity, duration).
-  \item \textbf{Asymptotic only.} The Lagrangian guarantees feasibility at the
-        saddle point. During training there is no guarantee. For real
-        deployment you must wrap the policy in a runtime safety filter
-        (\emph{week 23}: shielding, CBFs).
+  \item \textbf{What the budget controls.} At an exact saddle point
+        with an unbounded nonnegative multiplier, the policy meets the
+        expected-cost budget. A finite training iterate or capped
+        multiplier can still overspend. If the requirement concerns
+        each executed action, Week 23 shows how to test a different
+        condition using a safety model.
   \item \textbf{Multiplier oscillation under cost noise.} The dual update is
         a noisy projected descent on $L$; when $\hat J_c$ has high variance,
         $\lambda$ can oscillate wildly, driving the policy back and forth

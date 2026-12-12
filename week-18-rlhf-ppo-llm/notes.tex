@@ -262,7 +262,7 @@ R_t =
 \end{cases}
 \label{eq:token-reward}
 \end{equation}
-where $T$ is the final-token index of the completion.
+where token indices run from $1$ through the final token $T$. For a rollout collected with $\pi_{\mathrm{old}}$, use that policy in the sampled shaping reward above and hold the computed rewards fixed across PPO epochs.
 \end{definition}
 
 \begin{remark}[Why a per-token KL?]
@@ -270,15 +270,13 @@ The expected sum of the per-step penalties equals
 $-\beta \KL(\pi_\theta(\cdot \given x) \,\|\, \pi_{\text{ref}}(\cdot \given x))$ by
 the chain rule of KL --- so \eqref{eq:token-reward} is precisely the
 KL term of \eqref{eq:rlhf-obj} unrolled across the autoregressive
-trajectory. Token-level credit assignment lets the value head and
-the advantages distinguish ``it was the third word that went wrong''
-from ``the whole thing was bad'', dramatically reducing variance.
+trajectory, when the expectation is over trajectories from the same policy as the numerator and the reference covers its support. A prefix-dependent baseline can reduce gradient variance. A single terminal preference score cannot identify which token caused it.
 \end{remark}
 
 \begin{definition}[Generalised Advantage Estimation, \textsc{Schulman et al.\ 2016}]
 \label{def:gae}
 For a learned value estimator $V_\psi$ and a rollout
-$(s_0, a_0, R_0, \ldots, s_T, a_T, R_T)$, define $\delta_t = R_t +
+$(s_1, a_1, R_1, \ldots, s_T, a_T, R_T,s_{T+1})$, define $\delta_t = R_t +
 \gamma V_\psi(s_{t+1}) - V_\psi(s_t)$. The GAE-$\lambda$ advantage is
 \begin{equation}
 \hat A_t = \sum_{k=0}^{T-t} (\gamma\lambda)^k \delta_{t+k}.
@@ -289,7 +287,7 @@ $(s_0, a_0, R_0, \ldots, s_T, a_T, R_T)$, define $\delta_t = R_t +
 In language settings the natural discount is $\gamma = 1$ (an episode
 is one sequence, and discounting would change the relative value of
 early and late token rewards; different prefixes are different states), and $\lambda \in [0.9, 0.97]$ is standard. We
-bootstrap $V_\psi(s_{T+1}) = 0$.
+set $V_\psi(s_{T+1})=0$ after a terminal completion. If a rollout ends at an artificial collection boundary while the task continues, use the value of the next prefix for that bootstrap.
 
 \begin{definition}[PPO clipped surrogate]
 \label{def:ppo}

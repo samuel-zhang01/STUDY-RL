@@ -6,7 +6,7 @@
 
 ## An interval is a procedure with assumptions
 
-For independent normally distributed unit-level values with unknown variance, a two-sided mean interval is
+For independent draws from the same normal population with unknown variance, a two-sided mean interval is
 
 $$\bar x\pm t_{n-1,0.975}\frac{s}{\sqrt n}.$$
 
@@ -64,3 +64,5 @@ For $n=100$, $p_U\approx0.02951$. Zero observed failures does not establish zero
 </details>
 
 The website's **Paired comparisons** experiment shows why an agent-difference distribution can be much tighter than the two raw-score distributions. Use the weekly notebook to inspect interval sensitivity rather than treating a four-value fixture as a benchmark result.
+
+Think of comparing two bicycle tyres on four roads. Testing both tyres on each road lets you subtract the common road effect. When you resample, keep the two measurements from a road together. [Lesson 5](05-resampling-dependence.md) shows what goes wrong when related rows get separate tickets in the draw.

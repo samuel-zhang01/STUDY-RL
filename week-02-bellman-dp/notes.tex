@@ -107,11 +107,16 @@ Expand the return: $\Ret_t = R_{t+1} + \Disc \Ret_{t+1}$. Hence
 \[
 V^\Policy(s) = \E_\Policy[R_{t+1} + \Disc \Ret_{t+1}\mid S_t=s].
 \]
-By the law of total expectation,
+First condition on the current state \emph{and} the next state. The tower
+property then gives
 \[
-\E_\Policy[\Ret_{t+1}\mid S_t=s] = \E_\Policy\!\left[\E_\Policy[\Ret_{t+1}\mid S_{t+1}]\mid S_t=s\right]
-   = \E_\Policy[V^\Policy(S_{t+1})\mid S_t=s].
+\E_\Policy[\Ret_{t+1}\mid S_t=s]
+  = \E_\Policy\!\left[\E_\Policy[\Ret_{t+1}\mid S_t,S_{t+1}]\mid S_t=s\right].
 \]
+In a Markov state under the fixed Markov policy, the future return after the
+next state has conditional mean $V^\Policy(S_{t+1})$. That assumption lets us
+drop $S_t$ from the inner expectation. Conditioning on $S_t$ and $S_{t+1}$
+separately would not by itself give a nested tower.
 The outer expectation over $(A_t, S_{t+1}, R_{t+1})$ given $S_t=s$ factorises
 as $\Policy(a\mid s)\,p(s',r\mid s,a)$, giving~\eqref{eq:V-bellman-exp}. The
 $\Qfn$-case follows by the same expansion conditioned on $(s,a)$. \qedhere

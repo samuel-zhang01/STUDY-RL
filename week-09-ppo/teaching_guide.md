@@ -15,9 +15,9 @@
 Read this before workbook exercises 1–3; return to the code bridge before training.
 The goal is to predict the direction of an update before trusting its loss curve.
 
-**Statistics companion:** [A positive four-seed average need not resolve a PPO comparison](../docs/statistics/04-intervals-comparisons.md) · [Related foundation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [A positive four-seed average need not resolve a PPO comparison](#statistics-bridge-a-positive-four-seed-average-need-not-resolve-a-ppo-comparison) · [Intervals and comparisons](../docs/statistics/04-intervals-comparisons.md) · [Regression and validation](../docs/statistics/06-regression-validation.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Predict the clipped objective for both advantage signs, then separate the objective shape from measured KL and held-out return.
+**Start here.** Predict the clipped objective for both advantage signs, then separate the objective shape from measured KL and held-out return.
 
 ## Learning bridge
 
@@ -68,6 +68,10 @@ A harmful product has the reverse rule: enough reduction earns all available cre
 | Product's usefulness | Signed advantage $\hat A$ |
 | Commission cap | Clipped surrogate plateau |
 | Shared sales effort | Shared neural-network parameters |
+
+A rollout recorded an action whose old probability was 0.25. The new policy puts it at 0.35. Sales in the analogy rose by a factor of $0.35/0.25=1.4$. Set $\epsilon=0.2$. For a helpful action with $\hat A=2$, the raw contribution is 2.8; the commission stops at $1.2(2)=2.4$. For a harmful action with $\hat A=-2$, the same increase gives a raw contribution of $-2.8$. The clipped candidate is $-2.4$ and PPO takes the smaller one, $-2.8$. Raising sales of the harmful item still costs the salesperson.
+
+Keep the rollout's old probability fixed across updates to that batch. Replacing 0.25 by the new probability would reset the ratio to one and erase the change being measured. [Week 10](../week-10-sac-td3/teaching_guide.md) brings back replay and studies a different way of shaping the policy objective, including an entropy term in SAC.
 
 **Limit:** a commission cap cannot physically stop sales increasing.
 Likewise, PPO does not project the policy into a probability box.

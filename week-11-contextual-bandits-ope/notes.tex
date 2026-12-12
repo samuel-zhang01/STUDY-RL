@@ -371,14 +371,14 @@ still includes weighted outcome noise. It reduces to direct-method variance only
 
 \begin{definition}[SWITCH-DR, Wang--Agarwal--Dud\'ik 2017]
 Pick a threshold $\tau$. For each sample with weight $w_i \leq \tau$ use DR;
-for $w_i > \tau$ fall back to the direct method. Trades a small bias for a
-big variance cut.
+for $w_i > \tau$ retain only the model-based term. With true propensity weights and fixed predictions, the bias is
+$-\E[w(q(x,a)-\hat q(x,a))\mathbf{1}\{w>\tau\}]$.
+Its sign and size depend on errors in precisely those cases whose correction was omitted. The threshold controls exposure to large weighted residuals.
 \end{definition}
 
 \section{MIPS: OPE for large action spaces}
 
-When $K \gg n$ (think: $K = 6000$ jobs, $n = 50000$ logs) IPS variance is
-fatal because most $(x, a)$ pairs are never observed. \emph{MIPS}
+Even $50{,}000$ logs can provide little information about particular jobs among $6{,}000$ choices. IPS variance depends on the target-to-logger ratios and rewards. Rare actions that receive substantial target mass can dominate it. \emph{MIPS}
 (Marginalised IPS; Saito \& Joachims, ICML 2022) embeds the action into
 $e \in \Real^{d_e}$ and replaces the per-action propensity with the
 marginal action-embedding propensity:
@@ -397,16 +397,10 @@ A diagnostic for whether OPE estimates are trustworthy:
 \mathrm{ESS} \defeq \frac{(\sum_i w_i)^2}{\sum_i w_i^2}.
 \]
 
-$\mathrm{ESS} \in [1, n]$. ESS $\ll n$ indicates that a tiny fraction of
-log entries carries most of the weight --- the estimator is effectively
-relying on a handful of samples. Common production thresholds: refuse to
-report an OPE number if $\mathrm{ESS} < 100$ or $\mathrm{ESS}/n < 0.05$.
+For nonnegative weights with a positive sum, $\mathrm{ESS}\in[1,n]$. Equal weights give $n$, and one positive weight gives $1$. If every weight is zero the ratio is undefined. A small ESS flags concentration among the observed weights. Inspect coverage, reward variability and the sampling unit alongside it.
 
 \begin{intuition}
-ESS is the bandit analogue of the rank of a design matrix in linear
-regression: it tells you how much information the data actually contains
-about the quantity you are estimating. A 1-million-row log with ESS = 50
-is a 50-row dataset wearing a costume.
+Suppose the logger chooses A with probability $0.99$ and the target chooses A with probability $0.01$. If a short log contains only A, every observed weight is $1/99$ and ESS equals $n$. Yet no B outcome was observed, even though the target chooses B on $99\%$ of occasions. Multiplying every weight by the same constant leaves ESS unchanged.
 \end{intuition}
 
 \section{Visual intuition}

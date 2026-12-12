@@ -15,9 +15,9 @@
 Use with [the workbook](workbook.ipynb) and [the notes](notes.tex).
 For every update, say aloud which policy supplies the next-action value.
 
-**Statistics companion:** [Conditional averaging removes one specific source of noise](../docs/statistics/02-expectation-variance.md) · [Related foundation](../docs/statistics/03-sampling-uncertainty.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Conditional averaging removes one specific source of noise](#statistics-bridge-conditional-averaging-removes-one-specific-source-of-noise) · [Expectation and variance](../docs/statistics/02-expectation-variance.md) · [Sampling uncertainty](../docs/statistics/03-sampling-uncertainty.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Compute SARSA, Q-learning and Expected SARSA targets on one shared transition. Explain the next-action rule before discussing convergence.
+**Start here.** Compute SARSA, Q-learning and Expected SARSA targets on one shared transition. Explain the next-action rule before discussing convergence.
 
 ## Learning bridge
 
@@ -59,15 +59,15 @@ Here $r=R_{t+1}$ follows the current action, even when code names it `r_t`.
 
 | Journey idea | TD object |
 |---|---|
-| Old predicted remaining journey | $V(s)$ |
+| Negative of predicted remaining minutes | $V(s)$ |
 | Time actually spent on the next road | Immediate cost $-r$ |
-| New estimate from the next junction | Bootstrap $V(s')$ |
+| Negative of predicted minutes after reaching the next junction | Bootstrap $V(s')$ |
 | Difference between new evidence and old prediction | TD error $\delta$ |
 | How much you revise the estimate | Step size $\alpha$ |
 
-You need not finish the entire journey before revising the estimate.
-**Limit:** the next-junction estimate can itself be wrong. Bootstrapping trades
-waiting for reliance on a learned prediction; it does not create ground-truth labels.
+A route that takes fewer minutes should earn a higher return. Charge one unit of reward per minute spent: a six-minute road pays $r=-6$. For this terminating trip use $\gamma=1$. At departure you predict 20 minutes left ($V(s)=-20$). Six minutes later the next junction's forecast says ten minutes remain. The revised evidence points to 16 minutes in total. In reward units the surprise is $\delta=(-6-10)-(-20)=+4$. With $\alpha=1/4$, $V(s)$ moves to $-19$, a one-minute improvement in the forecast.
+
+**What did the clock measure?** Only the six minutes on the road. If the next forecast is wrong, the TD target inherits the error. [Monte Carlo](../week-03-monte-carlo/teaching_guide.md) would wait for the actual remaining journey. At the real destination there are zero minutes left, so the final target needs no forecast. [DQN](../week-05-dqn/teaching_guide.md) reuses this observed-plus-predicted target for action values.
 
 ## Derivation: a sampled Bellman update
 

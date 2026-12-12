@@ -222,6 +222,13 @@ For a single scalar inequality, set $w=-g(s)^\top\nabla h(s)$ and
 $b=-\alpha(h(s))-\nabla h(s)^\top f(s)$ in
 \cref{eq:dalal-projection}. This converts the lower-bound CBF inequality
 to $b+w^\top a\leq0$. Actuator limits may make it infeasible.
+To see when a zero control coefficient matters, take the scalar case
+$\dot h=d+ka$ with $\alpha(h)=h$. At $h=0.2$ and $k=0$, every action
+satisfies the condition if $d=0$. If the uncontrolled drift is instead
+$d=-0.4$, the same state requires $0a\ge0.2$ and no action qualifies.
+Workbook Exercise~7 has zero drift. With $k=0$ it passes every proposal
+inside the safe set. Its infeasible example uses $h<0$, where the
+inequality requests a positive recovery rate outside the set.
 Continuous-time invariance is not automatically preserved by a discrete,
 sampled controller or an inaccurate model.
 

@@ -135,7 +135,7 @@ Since $u=\tanh^{-1}(a)$, $du/da=1/(1-a^2)$, while $da/du=1-\tanh^2(u)$. Taking l
 Numerically, $\log(1-\tanh^2 u) = 2(\log 2 - u - \mathrm{softplus}(-2u))$ is stable.
 
 \begin{pitfall}
-Drop the Jacobian and your policy will report $\log\Policy$ that is artificially \emph{lower} (because $\tanh$ compresses); the entropy bonus $-\alpha \log\Policy$ in the actor loss becomes artificially high; the policy will push to the boundary of the action space and saturate. The optimiser will not crash; it will silently converge to a wrong policy.
+At $a=0.8$ in one dimension the correction adds $-\log(1-0.8^2)\approx1.02$ to the log density. Omitting it overstates sampled entropy by the same amount and changes the actor gradient. The error grows near the bounds. Whether the resulting policy saturates also depends on the critic and the data.
 \end{pitfall}
 
 \section{Automatic temperature tuning}
@@ -157,7 +157,7 @@ Twin Delayed DDPG (Fujimoto 2018) fixes three pathologies of DDPG:
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Overestimation bias.} Train two critics $\Qfn_{\phi_1}, \Qfn_{\phi_2}$; the target uses $\min(\Qfn_{\phi_1'}, \Qfn_{\phi_2'})$.
   \item \textbf{Function-approximation error in actor target.} Delay actor updates: update the actor every $d=2$ critic steps.
-  \item \textbf{Deterministic-policy target sharpness.} Smooth the target action: $a' = \mu_{\theta'}(s') + \mathrm{clip}(\epsilon, -c, c)$, $\epsilon \sim \mathcal{N}(0, \tilde\sigma^2)$.
+  \item \textbf{Deterministic-policy target sharpness.} Draw $\epsilon \sim \mathcal{N}(0, \tilde\sigma^2)$, clip the noise, add it to the target action, then clip to the legal action interval. With mean $0.95$, noise $0.4$, $c=0.2$ and bounds $[-1,1]$, the two clips give noise $0.2$ and action $1$.
 \end{enumerate}
 
 The TD3 target is

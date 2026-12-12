@@ -41,6 +41,8 @@ function teachingFigure() {
   const mean = runs.reduce((sum, n) => sum+n, 0) / runs.length;
   const sd = Math.sqrt(runs.reduce((sum, n) => sum+(n-mean)**2, 0) / (runs.length-1));
   const se = sd / Math.sqrt(runs.length);
+  const critical95 = 3.182446; // Two-sided t interval, 3 degrees of freedom.
+  const margin = critical95 * se;
   const x = value => 30 + (value-8)*40;
   return h('figure', {className:'run-figure'},
     h(HStack, {as:'figcaption', gap:2, vAlign:'center'}, icon(SquareChartGantt),
@@ -57,7 +59,7 @@ function teachingFigure() {
     h('dl', {className:'figure-values'},
       h('dt', null, 'Spread of runs'), h('dd', null, 'SD '+sd.toFixed(2)),
       h('dt', null, 'Precision of the mean'), h('dd', null, 'SE '+se.toFixed(2))),
-    h('p', {className:'figure-note'}, 'For a t interval, multiply the standard error by the critical t value.'));
+    h('p', {className:'figure-note'}, `For independent draws from a normal population, the 95% t interval is ${mean} ± ${critical95.toFixed(3)} × ${se.toFixed(2)}, about ${(mean-margin).toFixed(1)} to ${(mean+margin).toFixed(1)}.`));
 }
 
 export function shellMarkup() {

@@ -15,7 +15,7 @@ main {padding:32px var(--desk-space) 64px}
 .sidebar .primary-nav a {width:100%; display:flex; align-items:center; gap:12px; color:var(--ink); font:500 14px/1.35 system-ui,sans-serif; min-height:36px; border-radius:6px; padding:7px 10px; background:transparent; text-decoration:none}
 .sidebar .primary-nav a:hover {background:#e6ebe2}
 .sidebar .primary-nav a:focus-visible {outline:2px solid var(--green);outline-offset:-2px}
-.sidebar .primary-nav a[aria-current=page] {background:#dce7da; box-shadow:inset 3px 0 var(--green); color:var(--deep)}
+.sidebar .primary-nav a[aria-current=page] {background:#dce7da; color:var(--deep)}
 .sidebar .primary-nav a>span {font:inherit; width:auto; text-align:start}
 .sidebar .primary-nav a svg {display:block; width:18px; height:18px; flex-shrink:0; color:#476052}
 .sidebar-heading {text-transform:none; font-size:13px; letter-spacing:0; margin:24px 8px 8px}

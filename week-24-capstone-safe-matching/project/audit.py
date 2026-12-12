@@ -78,7 +78,7 @@ def snips_ope(interactions: List[LoggedInteraction],
 # ---------------------------------------------------------------------------
 def calibration_curve(probs: np.ndarray, y_true: np.ndarray,
                       n_bins: int = 10) -> Dict[str, np.ndarray]:
-    """Reliability diagram bin centres + empirical positives per bin."""
+    """Bin centres and observed positive fractions. Empty bins have undefined rates."""
     bins = np.linspace(0, 1, n_bins + 1)
     centres = (bins[:-1] + bins[1:]) / 2
     pos = np.zeros(n_bins)
@@ -86,7 +86,7 @@ def calibration_curve(probs: np.ndarray, y_true: np.ndarray,
     for p, y in zip(probs, y_true):
         idx = min(n_bins - 1, max(0, int(p * n_bins)))
         pos[idx] += y; counts[idx] += 1
-    emp = np.where(counts > 0, pos / np.maximum(counts, 1), 0.0)
+    emp = np.divide(pos, counts, out=np.full(n_bins, np.nan), where=counts > 0)
     return {"centres": centres, "empirical": emp, "counts": counts}
 
 

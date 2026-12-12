@@ -334,6 +334,18 @@ The related support and matching background is in
 \section*{Statistics reading bridge}
 \textbf{Repeated measurements do not become independent patients.} Read covariance, sample means and resampling with patients as units. Separate patient sampling error, graph nonidentification and environment shift; use causal primary sources for identification and discovery claims.
 
+\paragraph{What counts as a replicate?} Two independent subjects
+each supply two measurements. Each measurement has variance one. Suppose
+same-subject measurements have covariance $0.8$. Calculate the variance
+of the mean of all four, then compare it with the independence calculation.
+
+Four individual variances contribute 4. The two within-subject pairs
+each contribute their covariance twice, giving
+$(4+2\cdot2\cdot0.8)/16=0.45$. Ignoring dependence gives $4/16=0.25$.
+A bootstrap that resamples whole subjects keeps those pairs together.
+With just two subjects this is an arithmetic illustration of dependence,
+far too little independent information for a precise interval.
+
 \textbf{Checked textbook locations:} Siegrist \S~\S~4.5, 6.2, PDF pp.478, 817; Ross \S~15.3, PDF p.683. \url{https://stats.libretexts.org/@go/page/10160}. These locations support the probability and estimation concepts; the algorithm-specific results remain attributed to the primary readings above. The course source catalog distinguishes the original textbook from its supplied instructor manual and records PDF-viewer pagination.
 
 \end{document}

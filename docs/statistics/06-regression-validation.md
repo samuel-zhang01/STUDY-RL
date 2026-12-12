@@ -6,13 +6,15 @@
 
 ## Separate the target from the fitted object
 
-A regression model estimates a conditional mean or another specified functional of outcomes given inputs. Squared-error minimization targets $E[Y\mid X=x]$ at the population level when the expectation exists. A fitted function $\widehat q(x)$ is an estimate produced from finite data and an optimization procedure.
+A regression model estimates a conditional mean or another specified functional of outcomes given inputs. With a finite conditional second moment $E[Y^2\mid X=x]$, the conditional mean minimizes population squared error among all possible predictions at that input. A fitted function $\widehat q(x)$ is an estimate produced from finite data and an optimization procedure.
 
 To see why the mean appears, write $Y=m(X)+\epsilon$ with $E[\epsilon\mid X]=0$. Conditional on $X=x$,
 
 $$E[(Y-f(x))^2\mid x]=\operatorname{Var}(Y\mid x)+(m(x)-f(x))^2.$$
 
-The cross term vanishes because the conditional residual mean is zero. The second term is minimized at $f(x)=m(x)$. This statement does not guarantee that a finite neural model finds that function, nor that the conditional mean supports a causal interpretation.
+The cross term vanishes because the conditional residual mean is zero. The second term is minimized at $f(x)=m(x)$.
+
+Imagine choosing a time to put on a bus timetable. At the same stop and time of day, arrivals are equally likely to be 2 or 6 minutes away. Printing 4 gives mean squared error $(4+4)/2=4$ minutes squared. Printing 5 gives $(9+1)/2=5$. Moving the prediction one minute from the conditional mean adds one square minute of error. A model required to print one time for every stop may be unable to match each stop’s mean. Estimating how a timetable change would affect arrivals requires a separate causal argument.
 
 ## Calculate an overfitting example
 
@@ -51,3 +53,5 @@ In model-based RL, reconstruction loss and one-step prediction error are useful 
 3. Hold out environments according to the target deployment question, and state the shift assumptions. A row split within known environments answers a different question.
 
 </details>
+
+The held-out error tells you how a predictor fares on the test mixture. A new dispatch policy may choose different actions in that same set of contexts. In [Lesson 7](07-importance-weighting.md), change how often each recorded action counts and identify the action whose reward cannot be recovered.

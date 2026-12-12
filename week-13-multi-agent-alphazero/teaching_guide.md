@@ -14,9 +14,9 @@
 
 Use this guide before exercises 1–4, then connect its second example to MAPPO.
 
-**Statistics companion:** [A win rate depends on the role distribution](../docs/statistics/04-intervals-comparisons.md) · [Related foundation](../docs/statistics/05-resampling-dependence.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [A win rate depends on the role distribution](#statistics-bridge-a-win-rate-depends-on-the-role-distribution) · [Intervals and comparisons](../docs/statistics/04-intervals-comparisons.md) · [Resampling and dependence](../docs/statistics/05-resampling-dependence.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Check the player perspective at selection, leaf evaluation and backup; evaluate against a frozen opponent with balanced roles before interpreting self-play progress.
+**Start here.** Check the player perspective at selection, leaf evaluation and backup; evaluate against a frozen opponent with balanced roles before interpreting self-play progress.
 
 ## Learning bridge
 
@@ -32,7 +32,7 @@ It is −1 for the current player in the alternating zero-sum convention. A coop
 
 </details>
 
-**Carry it onward:** [Offline RL](../week-14-offline-rl-1/teaching_guide.md) freezes the source of experience and asks which choices the existing evidence supports.
+**Carry it onward:** [Week 14](../week-14-offline-rl-1/teaching_guide.md) takes away the board. With only recorded games and no way to try the overlooked move, what keeps a high predicted value for it from dominating the policy?
 
 
 ## Mechanism at a glance
@@ -54,14 +54,9 @@ Multi-agent learning adds a question: whose observations and whose reward does t
 
 ## Analogy: alternating chess commentators
 
-Imagine two commentators, each describing the position from their own player's side.
-“A win worth +1” to one commentator is “a loss worth -1” to the other.
-A tree edge switches the commentator; a backup must translate the sign.
-The policy prior is the commentator's first suggestion, while visit counts record the search's investigation.
+Two chess commentators score the very same board from opposite sides. Suppose a leaf is a forced win for the player to move there. Write $+1$ at the leaf, $-1$ at its parent and $+1$ at its grandparent. The outcome stayed the same throughout. Each step changed the player whose score you recorded. A draw stays zero all the way back.
 
-**Limit:** sign negation applies to alternating, two-player, zero-sum games with these value conventions.
-It does not apply to a cooperative team where both players receive the same reward.
-It also needs adjustment for extra turns, nonzero-sum rewards, or player-indexed value vectors.
+A commentator's first suggested move plays the role of the policy prior. Counts record how often search actually examined a move. A rarely examined move can get the next simulation even with a worse current score, because the prior-weighted exploration term is added during selection. The term allocates search effort and has no units of win probability. In a cooperative game both commentators can value the same outcome positively. Write down whose utility each node stores before reusing the sign-flip rule.
 
 ## Derivation: PUCT and value backup
 

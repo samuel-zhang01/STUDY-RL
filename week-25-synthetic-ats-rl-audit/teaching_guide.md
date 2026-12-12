@@ -16,9 +16,9 @@ Use with [the notes](notes.tex) and [the workbook](workbook.ipynb).
 This directory contains a synthetic ATS demonstration and a hypothetical architecture.
 All data and calculations are constructed examples. They do not validate an external system.
 
-**Statistics companion:** [Cross-fitting cannot repair two misspecified nuisance models](../docs/statistics/07-importance-weighting.md) · [Related foundation](../docs/statistics/09-statistical-claims.md) · [Textbook source map](../docs/statistics/SOURCES.md).
+**Statistics companion:** [Cross-fitting cannot repair two misspecified nuisance models](#statistics-bridge-cross-fitting-cannot-repair-two-misspecified-nuisance-models) · [Importance weighting](../docs/statistics/07-importance-weighting.md) · [Statistical claims](../docs/statistics/09-statistical-claims.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
-**Bounded first route:** Verify actual event propensities and eligible actions, fit reward nuisances away from evaluation rows, then state the bounded claim in the audit memo.
+**Start here.** For a logged decision, check which actions were available and the probability of choosing the recorded action. Fit the reward model on separate data. Use the held-out decisions to write what the audit can establish.
 
 ## Learning bridge
 
@@ -34,7 +34,7 @@ No. It supports a result under this synthetic reward function and shortlist proc
 
 </details>
 
-**Carry it onward:** [Causal biology](../week-26-causal-discovery-biological-data/teaching_guide.md) carries over overlap and audit discipline, then asks what observational evidence identifies about an intervention.
+**Carry it onward:** Week 25 knows who was eligible and how the selector randomised. [Week 26](../week-26-causal-discovery-biological-data/teaching_guide.md) removes that design information. When two groups differ before a choice is made, which measurements would justify comparing their outcomes?
 
 
 ## Choose your explanation depth
@@ -95,6 +95,10 @@ You want to assess a new selector without rerunning every event.
 | Probability of that choice | Behaviour propensity `mu_i` |
 | New selector's probability for the same choice | Target probability `pi_i` |
 | Performance of the entered competitor | Observed reward `r_i` |
+
+At the same kind of event, with A and B both eligible, the old selector enters A with probability 0.1. The target enters A with probability 0.4. Each recorded A result therefore counts four times in the unnormalised target average. A recorded B result has weight $0.6/0.9=2/3$. Over many such events the old selector gives the A rows a tenth of the mass. Multiplying by four changes that mass to four tenths, exactly the target share.
+
+At a different event A was absent from the eligible list. The calculation above says nothing about entering A there. Replaying a new choice rule on fixed lists and evaluating a new rule for constructing lists are different experiments.
 
 The new selector can be evaluated through reweighting only where the old selection process
 provided support. Competitors never eligible for any logged event cannot be restored by weights.

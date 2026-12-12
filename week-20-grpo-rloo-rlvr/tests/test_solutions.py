@@ -23,6 +23,16 @@ def test_exercise_2_rloo_zero_sum():
     assert abs(a.sum()) < 1e-9
 
 
+@pytest.mark.parametrize("group", [[], [1.0]])
+def test_rloo_requires_a_peer(group):
+    import torch
+
+    with pytest.raises(ValueError, match="at least two"):
+        S.exercise_2(group)
+    with pytest.raises(ValueError, match="at least two"):
+        rloo_advantages(torch.tensor([group]))
+
+
 def test_exercise_3_grpo_normalizes():
     r = np.array([[0.0, 1.0, 0.0, 1.0]])
     a = S.exercise_3(r)
