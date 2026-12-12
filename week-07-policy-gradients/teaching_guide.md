@@ -67,7 +67,7 @@ Week 08 will replace complete returns with bootstrapped advantage estimates.
 
 One ticket colour pays 4 and the other pays 0. The first colour has probability $p=1/4$ controlled by a logit $\theta$, so $dp/d\theta=p(1-p)$. Its log-probability score is $1-p=3/4$; the other colour's is $-p=-1/4$. A winning draw contributes $(3/4)4=3$ to the gradient estimate; the other draw contributes 0. Their mean is $(1/4)3=0.75$, exactly the derivative of the expected prize $4p$.
 
-**What happens to a losing ticket?** Subtract the expected prize, $b=1$. The losing draw now contributes $(-1/4)(0-1)=1/4$: making the winning colour likelier also makes a worse-than-average outcome less likely. Averaging both possible draws still gives 0.75. In a multi-step task, $G-V^\pi(s)$ estimates the advantage of the sampled action in conditional expectation. A different action-independent baseline can still centre the gradient. [Week 8](../week-08-a2c-gae-trpo/teaching_guide.md) estimates that reference value at successive states.
+**What happens to a losing ticket?** Subtract the expected prize, $b=1$. The losing draw now contributes $(-1/4)(0-1)=1/4$: making the winning colour likelier also makes a worse-than-average outcome less likely. Averaging both possible draws still gives 0.75. In a multi-step task, $G-V^\pi(s)$ estimates the advantage of the sampled action in conditional expectation. Subtracting a different state-only baseline changes each sampled contribution while preserving the expected gradient. [Week 8](../week-08-a2c-gae-trpo/teaching_guide.md) estimates that reference value at successive states.
 
 ## Derivation: the likelihood-ratio gradient, one step at a time
 
