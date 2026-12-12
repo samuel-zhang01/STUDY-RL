@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#153f3a"/><path d="M16 45V19h14l10 14h10M16 33h14l10 12h10" fill="none" stroke="#dbec9d" stroke-width="3"/><g fill="#dbec9d"><circle cx="16" cy="19" r="5"/><circle cx="50" cy="33" r="5"/><circle cx="50" cy="45" r="5"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>STUDY–RL open workbook</title>
+  <rect width="32" height="32" rx="7" fill="#173f33"/>
+  <path fill="#faf9ef" d="M4 7h3c3.1 0 5.7 1 8 3v15c-2.4-1.9-5-3-8-3H4z"/>
+  <path fill="#d6eab6" d="M28 7h-3c-3.1 0-5.7 1-8 3v15c2.4-1.9 5-3 8-3h3z"/>
+  <path fill="#173f33" d="M22 7h3v8l-1.5-1.5L22 15z"/>
+</svg>

@@ -95,10 +95,14 @@ def check_path(path: Path, root: Path) -> list[str]:
                     if not (root / target.removeprefix("assets/")).is_file():
                         errors.append(f"{relative}: missing source asset {target}")
                     continue
-                if target == "vendor/katex/katex.min.css":
+                vendor_packages = {
+                    "vendor/katex/katex.min.css": "katex",
+                    "vendor/astryx/companion.css": "@astryxdesign/core",
+                }
+                if target in vendor_packages:
                     package = json.loads((root / "portal/package.json").read_text())
-                    if "katex" not in package.get("dependencies", {}):
-                        errors.append(f"{relative}: undeclared KaTeX build dependency")
+                    if vendor_packages[target] not in package.get("dependencies", {}):
+                        errors.append(f"{relative}: undeclared {vendor_packages[target]} build dependency")
                     continue
             errors.extend(check_links(f"[asset]({target})", path, root))
     elif path.suffix == ".ipynb":

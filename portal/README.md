@@ -47,7 +47,7 @@ lectures and figures, and builds the weekly ZIPs. It does not traverse the paren
 workspace. `portal/scripts/build.mjs` resolves links and typesets mathematics;
 invalid equations and unresolved source references fail the build.
 
-`src/` owns the interface and chart controls. `generated/`, `dist/` and
+`src/` owns the interface and chart controls. The build renders Astryx navigation into static HTML and creates the multi-size favicon and touch icon from `src/icon.svg`. `generated/`, `dist/` and
 `node_modules/` are disposable outputs. The public custom-domain release serves exactly the validated static `dist/` artifact through the existing hosting infrastructure. `study-rl.samuelzhang.co.uk` is canonical; `study-rl.samuelzhang.dev` redirects to it so browser-local learning progress uses one origin. Textbook PDFs are local source material and are excluded from website assets and weekly bundles.
 
 ## Verify
@@ -57,6 +57,7 @@ cd portal
 npm run verify
 npm test
 node tests/browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /path/to/@axe-core/playwright
+node tests/reader-browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /path/to/@axe-core/playwright
 node tests/learning-browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /path/to/@axe-core/playwright
 node tests/statistics-browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /path/to/@axe-core/playwright
 ```

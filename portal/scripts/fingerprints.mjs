@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 export const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 export const sha256=data=>crypto.createHash('sha256').update(data).digest('hex');
 const skipped=new Set(['.git','.env','.codex','.agents','node_modules','generated','dist','__pycache__','.pytest_cache','.ipynb_checkpoints','runs','logs','checkpoints','.venv','results']);
-const extensions=new Set(['.md','.tex','.sty','.bib','.py','.ipynb','.json','.jsonl','.csv','.tsv','.html','.css','.js','.mjs','.cjs','.svg','.pdf','.txt']);
+const extensions=new Set(['.md','.tex','.sty','.bib','.py','.ipynb','.json','.jsonl','.csv','.tsv','.html','.css','.js','.jsx','.ts','.tsx','.mjs','.cjs','.svg','.pdf','.txt']);
 function files(directory){
  if(!fs.existsSync(directory))return [];
  return fs.readdirSync(directory,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(entry=>{

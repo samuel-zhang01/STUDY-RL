@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {buildWorkbookShell} from './workbook-shell.mjs';
 import {fileURLToPath} from 'node:url';
 import {marked} from 'marked';
 import katex from 'katex';
@@ -144,7 +145,8 @@ function render(doc){
  return {html:article.innerHTML,text,toc,words:text.split(/\s+/).length};
 }
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(path.join(OUT,'content'),{recursive:true});
-fs.cpSync(path.join(ROOT,'generated/assets'),path.join(OUT,'assets'),{recursive:true});fs.cpSync(path.join(ROOT,'src'),OUT,{recursive:true});
+fs.cpSync(path.join(ROOT,'generated/assets'),path.join(OUT,'assets'),{recursive:true});fs.cpSync(path.join(ROOT,'src'),OUT,{recursive:true,filter:p=>!p.endsWith('.jsx')&&path.basename(p)!=='astryx-themes.js'});
+await buildWorkbookShell(ROOT, OUT);
 const index=[];
 for(const doc of byPath.values()){
  const result=render(doc);const base={id:doc.id,path:doc.path,route:doc.route,title:doc.title,kind:doc.kind,format:doc.format,words:result.words,pdf:doc.pdf,download:doc.download};

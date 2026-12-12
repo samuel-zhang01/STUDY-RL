@@ -41,3 +41,8 @@ The website bundles Apache ECharts (Apache-2.0), Mermaid (MIT), and KaTeX (MIT).
 Their license files, ECharts NOTICE, and exact versions ship under `vendor/`
 in the built website. Build-time Markdown parsing and sanitization dependencies
 are recorded in [the portal lockfile](../portal/package-lock.json).
+
+The course navigation is rendered at build time with Astryx Core and its neutral
+theme (MIT). Its icons use Lucide. Both notices ship with the site under
+`vendor/astryx/`. The interface review used Damir Sokolovsky’s
+Unslop design guidance (CC BY 4.0).

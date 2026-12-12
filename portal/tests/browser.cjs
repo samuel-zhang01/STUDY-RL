@@ -38,7 +38,7 @@ const screenshots=process.env.PORTAL_QA_DIR||'/tmp/rl-round2-portal-qa';
    await goto('lesson/08?view=reading');assert.ok(await p.locator('.article a[href^="https"]').count()>0);
    await goto('lesson/08?view=workbook');assert.ok(await p.locator('.notebook-cell').count()>4);
    await goto('lesson/08?view=project');await p.locator('.source-grid a').first().click();await p.waitForSelector('.code-file');
-   await goto('lesson/08?view=lecture');await p.locator('.lesson-meta a').filter({hasText:'Lecture PDF'}).click();await p.waitForSelector('object');
+   await goto('lesson/08?view=lecture');await p.locator('.lesson-meta-panel>summary').click();await p.locator('.lesson-meta a').filter({hasText:'Lecture PDF'}).click();await p.waitForSelector('object');
    const url=await p.locator('object').getAttribute('data');assert.equal((await p.request.get(base+url)).status(),200);
   });
   await check('search and repeated section navigation keep valid routes',async()=>{
