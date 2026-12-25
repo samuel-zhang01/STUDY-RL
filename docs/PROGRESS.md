@@ -94,7 +94,9 @@ reference-code tests does not establish mastery.
 - [ ] Derive LoRA shapes, gradients, and parameter savings by hand.
 - [ ] Calculate quantisation codes/error and distinguish NF4 storage from compute precision.
 - [ ] Derive a DPO margin and explain the fixed reference and group baselines.
-- [ ] Complete the eight numerical workbook exercises and explain the results.
+- [ ] Complete the nine numerical workbook exercises and explain the results.
 - [ ] Design data splits, a verifier, and a fair checkpoint comparison.
 - [ ] Optional: run the RTX 5090 hardware checks and a two-step LoRA/QLoRA smoke test.
+- [ ] Run [online RLOO](../llm-lab/lessons/06-online-rloo.md) and explain a skipped update.
+- [ ] [Audit the verifier](../llm-lab/lessons/07-verifier-audit.md) and compare two equal completion budgets.
 - [ ] Optional: train, save, reload, and evaluate an adapter on a task you chose.

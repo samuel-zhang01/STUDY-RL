@@ -96,3 +96,21 @@ If course functions move, run `node portal/scripts/refresh_handoffs.mjs` from th
 repository root before preparing the release. It repairs source-line links by
 verified Python symbols; ambiguous moved symbols require an authored correction.
 The diagnostic tests continue to enforce exact source and notebook-cell targets.
+
+## Mobile reader and online LLM lab
+
+The LLM training lab opens in the existing reader. Lessons 6 and 7 connect
+a recorded group of four answers to the local RLOO trainer and the reward
+audit. The browser recomputes advantages from the published sample. All model
+training runs on the learner's computer. Bundles for weeks 18–21 include the
+lab, fixtures, tests, recorded results and NVIDIA requirements.
+
+The phone reader offers previous and next sections, a section picker and a
+return to the lesson heading while reading. Section jumps update the URL
+without remounting the article. Run the mobile journey alongside the other
+Playwright checks from this folder.
+
+```bash
+node tests/llm-browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /path/to/@axe-core/playwright
+python3 scripts/check_downloads.py
+```

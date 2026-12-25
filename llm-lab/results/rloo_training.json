@@ -1,0 +1,1098 @@
+{
+  "config": {
+    "device": "cuda",
+    "rounds": 4,
+    "prompts": 4,
+    "group_size": 4,
+    "microbatch": 2,
+    "max_new_tokens": 12,
+    "lr": 1e-05,
+    "seed": 7,
+    "base_model_name": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "base_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "revision_kind": "hub_commit",
+    "compute_dtype": "torch.bfloat16",
+    "quantization": "none",
+    "cpu_threads": 4,
+    "method": "rloo",
+    "environment": {
+      "torch": "2.14.0+cu130",
+      "python": "3.13.18",
+      "cuda_runtime": "13.0",
+      "cudnn": 92400,
+      "mps_available": false,
+      "transformers": "5.16.1",
+      "peft": "0.20.0",
+      "accelerate": "1.14.0",
+      "bitsandbytes": "0.50.2",
+      "gpu_name": "NVIDIA GeForce RTX 3080",
+      "gpu_memory_bytes": 10331226112,
+      "gpu_compute_capability": [
+        8,
+        6
+      ],
+      "cuda_bf16_supported": true
+    },
+    "train_data_sha256": "741d92102a33cfce39a8fe94e513de849e9da5bdafea21dc60d8f5f13083287f",
+    "initial_adapter_sha256": "3ff816e2fb36ba39297b11d23359aba01cae21c8e2ce176fb9684ff81c77b00c",
+    "sampling": "full categorical, temperature 1, dropout off",
+    "reward": "exact_match_and_eos",
+    "trainable_parameters": 2442240
+  },
+  "metrics": {
+    "optimizer_steps": 3,
+    "mixed_group_fraction": 0.3125,
+    "training_seconds": 4.431695765932091,
+    "train_history": [
+      {
+        "updated": false,
+        "mixed_groups": 0,
+        "loss": 0.0,
+        "grad_norm": 0.0,
+        "round": 1,
+        "completions": 16,
+        "exact_matches": 0,
+        "valid_formats": 16,
+        "length_cutoffs": 0,
+        "generated_tokens": 50
+      },
+      {
+        "updated": true,
+        "mixed_groups": 2,
+        "loss": -0.26952364295721054,
+        "grad_norm": 1.8399649858474731,
+        "round": 2,
+        "completions": 16,
+        "exact_matches": 4,
+        "valid_formats": 15,
+        "length_cutoffs": 0,
+        "generated_tokens": 48
+      },
+      {
+        "updated": true,
+        "mixed_groups": 2,
+        "loss": -0.0956384614109993,
+        "grad_norm": 2.0495188236236572,
+        "round": 3,
+        "completions": 16,
+        "exact_matches": 6,
+        "valid_formats": 15,
+        "length_cutoffs": 0,
+        "generated_tokens": 54
+      },
+      {
+        "updated": true,
+        "mixed_groups": 1,
+        "loss": 0.07746967673301697,
+        "grad_norm": 0.8959228992462158,
+        "round": 4,
+        "completions": 16,
+        "exact_matches": 5,
+        "valid_formats": 13,
+        "length_cutoffs": 0,
+        "generated_tokens": 47
+      }
+    ],
+    "cuda_memory": {
+      "peak_allocated_bytes": 496421888,
+      "peak_reserved_bytes": 538968064
+    }
+  },
+  "validation": {
+    "data": {
+      "path": "data/sft_validation.jsonl",
+      "sha256": "fb0ec086b00195be675bde1b022320644aafcfd43208d595958070ce56ab2ff3"
+    },
+    "decoding": "greedy",
+    "max_new_tokens": 12,
+    "length_cutoffs_both": 0,
+    "pairs": [
+      {
+        "id": "add-13-20",
+        "expected": "33",
+        "sft": "33",
+        "rloo": "33"
+      },
+      {
+        "id": "add-15-21",
+        "expected": "36",
+        "sft": "36",
+        "rloo": "36"
+      },
+      {
+        "id": "add-12-12",
+        "expected": "24",
+        "sft": "24",
+        "rloo": "24"
+      },
+      {
+        "id": "add-06-23",
+        "expected": "29",
+        "sft": "49",
+        "rloo": "49"
+      },
+      {
+        "id": "add-04-18",
+        "expected": "22",
+        "sft": "62",
+        "rloo": "62"
+      },
+      {
+        "id": "add-17-24",
+        "expected": "41",
+        "sft": "31",
+        "rloo": "31"
+      },
+      {
+        "id": "add-15-16",
+        "expected": "31",
+        "sft": "31",
+        "rloo": "31"
+      },
+      {
+        "id": "add-07-13",
+        "expected": "20",
+        "sft": "20",
+        "rloo": "20"
+      },
+      {
+        "id": "add-01-15",
+        "expected": "16",
+        "sft": "26",
+        "rloo": "26"
+      },
+      {
+        "id": "add-01-04",
+        "expected": "5",
+        "sft": "5",
+        "rloo": "5"
+      },
+      {
+        "id": "add-23-24",
+        "expected": "47",
+        "sft": "47",
+        "rloo": "47"
+      },
+      {
+        "id": "add-16-16",
+        "expected": "32",
+        "sft": "32",
+        "rloo": "32"
+      },
+      {
+        "id": "add-16-18",
+        "expected": "34",
+        "sft": "34",
+        "rloo": "34"
+      },
+      {
+        "id": "add-05-16",
+        "expected": "21",
+        "sft": "21",
+        "rloo": "21"
+      },
+      {
+        "id": "add-05-20",
+        "expected": "25",
+        "sft": "25",
+        "rloo": "25"
+      },
+      {
+        "id": "add-11-11",
+        "expected": "22",
+        "sft": "22",
+        "rloo": "22"
+      },
+      {
+        "id": "add-13-14",
+        "expected": "27",
+        "sft": "27",
+        "rloo": "27"
+      },
+      {
+        "id": "add-03-23",
+        "expected": "26",
+        "sft": "46",
+        "rloo": "46"
+      },
+      {
+        "id": "add-13-18",
+        "expected": "31",
+        "sft": "21",
+        "rloo": "21"
+      },
+      {
+        "id": "add-10-18",
+        "expected": "28",
+        "sft": "29",
+        "rloo": "29"
+      },
+      {
+        "id": "add-04-19",
+        "expected": "23",
+        "sft": "64",
+        "rloo": "34"
+      },
+      {
+        "id": "add-06-20",
+        "expected": "26",
+        "sft": "36",
+        "rloo": "36"
+      },
+      {
+        "id": "add-09-11",
+        "expected": "20",
+        "sft": "20",
+        "rloo": "20"
+      },
+      {
+        "id": "add-11-12",
+        "expected": "23",
+        "sft": "13",
+        "rloo": "13"
+      },
+      {
+        "id": "add-06-08",
+        "expected": "14",
+        "sft": "14",
+        "rloo": "14"
+      },
+      {
+        "id": "add-06-14",
+        "expected": "20",
+        "sft": "20",
+        "rloo": "20"
+      },
+      {
+        "id": "add-09-10",
+        "expected": "19",
+        "sft": "19",
+        "rloo": "19"
+      },
+      {
+        "id": "add-16-17",
+        "expected": "33",
+        "sft": "33",
+        "rloo": "33"
+      },
+      {
+        "id": "add-15-20",
+        "expected": "35",
+        "sft": "35",
+        "rloo": "35"
+      },
+      {
+        "id": "add-02-20",
+        "expected": "22",
+        "sft": "30",
+        "rloo": "20"
+      },
+      {
+        "id": "add-14-14",
+        "expected": "28",
+        "sft": "28",
+        "rloo": "28"
+      },
+      {
+        "id": "add-05-07",
+        "expected": "12",
+        "sft": "12",
+        "rloo": "12"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "round": 1,
+      "id": "add-02-12",
+      "prompt": "What is 2 plus 12? Answer with only the integer.",
+      "expected": "14",
+      "samples": [
+        {
+          "text": "34",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "44",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "34",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "44",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "id": "add-09-23",
+      "prompt": "Add 23 and 9. Return only the integer result.",
+      "expected": "32",
+      "samples": [
+        {
+          "text": "22",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "126",
+          "tokens": 4,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "22",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "126",
+          "tokens": 4,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "id": "add-02-15",
+      "prompt": "Add 15 and 2. Return only the integer result.",
+      "expected": "17",
+      "samples": [
+        {
+          "text": "30",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "30",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "30",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "30",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "id": "add-09-19",
+      "prompt": "What is 19 plus 9? Answer with only the integer.",
+      "expected": "28",
+      "samples": [
+        {
+          "text": "38",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "38",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "38",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "38",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "id": "add-14-17",
+      "prompt": "Compute 17 + 14. Reply with just the integer.",
+      "expected": "31",
+      "samples": [
+        {
+          "text": "31",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.33333333333333337
+        },
+        {
+          "text": "31",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.33333333333333337
+        },
+        {
+          "text": "31",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.33333333333333337
+        },
+        {
+          "text": "21",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": -1.0
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "id": "add-01-14",
+      "prompt": "Compute 14 + 1. Reply with just the integer.",
+      "expected": "15",
+      "samples": [
+        {
+          "text": "36",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "34",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "27",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "28",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "id": "add-05-11",
+      "prompt": "Add 11 and 5. Return only the integer result.",
+      "expected": "16",
+      "samples": [
+        {
+          "text": "9.",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": false,
+          "reward": 0,
+          "advantage": -0.3333333333333333
+        },
+        {
+          "text": "16",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 1.0
+        },
+        {
+          "text": "36",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": -0.3333333333333333
+        },
+        {
+          "text": "26",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": -0.3333333333333333
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "id": "add-02-19",
+      "prompt": "Compute 2 + 19. Reply with just the integer.",
+      "expected": "21",
+      "samples": [
+        {
+          "text": "61",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "41",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "31",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "40",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "id": "add-18-24",
+      "prompt": "Compute 24 + 18. Reply with just the integer.",
+      "expected": "42",
+      "samples": [
+        {
+          "text": "32",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "32",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "32",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "32",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "id": "add-10-14",
+      "prompt": "Add 10 and 14. Return only the integer result.",
+      "expected": "24",
+      "samples": [
+        {
+          "text": "15",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "140",
+          "tokens": 4,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "14",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "14, 14",
+          "tokens": 7,
+          "terminated": true,
+          "valid_format": false,
+          "reward": 0,
+          "advantage": 0.0
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "id": "add-10-17",
+      "prompt": "Add 10 and 17. Return only the integer result.",
+      "expected": "27",
+      "samples": [
+        {
+          "text": "27",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.33333333333333337
+        },
+        {
+          "text": "27",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.33333333333333337
+        },
+        {
+          "text": "170",
+          "tokens": 4,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": -1.0
+        },
+        {
+          "text": "27",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.33333333333333337
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "id": "add-07-12",
+      "prompt": "Compute 7 + 12. Reply with just the integer.",
+      "expected": "19",
+      "samples": [
+        {
+          "text": "19",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.33333333333333337
+        },
+        {
+          "text": "19",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.33333333333333337
+        },
+        {
+          "text": "19",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.33333333333333337
+        },
+        {
+          "text": "29",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": -1.0
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "id": "add-02-06",
+      "prompt": "Compute 2 + 6. Reply with just the integer.",
+      "expected": "8",
+      "samples": [
+        {
+          "text": "4.",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": false,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "4.",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": false,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "4",
+          "tokens": 2,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "4.3",
+          "tokens": 4,
+          "terminated": true,
+          "valid_format": false,
+          "reward": 0,
+          "advantage": 0.0
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "id": "add-00-11",
+      "prompt": "Compute 11 + 0. Reply with just the integer.",
+      "expected": "11",
+      "samples": [
+        {
+          "text": "22",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "12",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "12",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        },
+        {
+          "text": "32",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": 0.0
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "id": "add-21-22",
+      "prompt": "What is 22 plus 21? Answer with only the integer.",
+      "expected": "43",
+      "samples": [
+        {
+          "text": "43",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.0
+        },
+        {
+          "text": "43",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.0
+        },
+        {
+          "text": "43",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.0
+        },
+        {
+          "text": "43",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 0.0
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "id": "add-00-07",
+      "prompt": "Compute 0 + 7. Reply with just the integer.",
+      "expected": "7",
+      "samples": [
+        {
+          "text": "10",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": -0.3333333333333333
+        },
+        {
+          "text": "14",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": -0.3333333333333333
+        },
+        {
+          "text": "7",
+          "tokens": 2,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 1,
+          "advantage": 1.0
+        },
+        {
+          "text": "16",
+          "tokens": 3,
+          "terminated": true,
+          "valid_format": true,
+          "reward": 0,
+          "advantage": -0.3333333333333333
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "quantization": "none",
+      "sft": {
+        "seed": 7,
+        "steps": 30,
+        "lr": 0.0005,
+        "batch_size": 2,
+        "gradient_accumulation": 2,
+        "gradient_checkpointing": false
+      },
+      "rloo": {
+        "seed": 7,
+        "rounds": 4,
+        "lr": 1e-05,
+        "prompts": 4,
+        "group_size": 4,
+        "microbatch": 2,
+        "max_new_tokens": 12
+      },
+      "mixed_groups": 5,
+      "optimizer_steps": 3,
+      "cuda_memory": {
+        "peak_allocated_bytes": 496421888,
+        "peak_reserved_bytes": 538968064
+      },
+      "validation_before": 21,
+      "validation_after": 21
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "quantization": "nf4",
+      "sft": {
+        "seed": 7,
+        "steps": 30,
+        "lr": 0.0005,
+        "batch_size": 2,
+        "gradient_accumulation": 2,
+        "gradient_checkpointing": true
+      },
+      "rloo": {
+        "seed": 7,
+        "rounds": 4,
+        "lr": 1e-05,
+        "prompts": 4,
+        "group_size": 4,
+        "microbatch": 2,
+        "max_new_tokens": 12
+      },
+      "mixed_groups": 5,
+      "optimizer_steps": 3,
+      "cuda_memory": {
+        "peak_allocated_bytes": 397360128,
+        "peak_reserved_bytes": 463470592
+      },
+      "validation_before": 10,
+      "validation_after": 12
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "revision": "31b70e2e869a7173562077fd711b654946d38674",
+      "quantization": "none",
+      "sft": {
+        "seed": 7,
+        "steps": 8,
+        "lr": 0.0002,
+        "batch_size": 1,
+        "gradient_accumulation": 4,
+        "gradient_checkpointing": true
+      },
+      "rloo": {
+        "seed": 7,
+        "rounds": 2,
+        "lr": 1e-05,
+        "prompts": 4,
+        "group_size": 4,
+        "microbatch": 1,
+        "max_new_tokens": 12
+      },
+      "mixed_groups": 2,
+      "optimizer_steps": 1,
+      "cuda_memory": {
+        "peak_allocated_bytes": 3724559360,
+        "peak_reserved_bytes": 3921674240
+      },
+      "validation_before": 31,
+      "validation_after": 31
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "quantization": "none",
+      "sft": {
+        "seed": 7,
+        "steps": 30,
+        "lr": 0.0005,
+        "batch_size": 2,
+        "gradient_accumulation": 2,
+        "gradient_checkpointing": false
+      },
+      "rloo": {
+        "seed": 7,
+        "rounds": 8,
+        "lr": 1e-05,
+        "prompts": 8,
+        "group_size": 2,
+        "microbatch": 2,
+        "max_new_tokens": 12
+      },
+      "mixed_groups": 11,
+      "optimizer_steps": 7,
+      "cuda_memory": {
+        "peak_allocated_bytes": 499874816,
+        "peak_reserved_bytes": 564133888
+      },
+      "validation_before": 21,
+      "validation_after": 21
+    },
+    {
+      "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "quantization": "none",
+      "sft": {
+        "seed": 7,
+        "steps": 30,
+        "lr": 0.0005,
+        "batch_size": 2,
+        "gradient_accumulation": 2,
+        "gradient_checkpointing": false
+      },
+      "rloo": {
+        "seed": 7,
+        "rounds": 8,
+        "lr": 1e-05,
+        "prompts": 2,
+        "group_size": 8,
+        "microbatch": 2,
+        "max_new_tokens": 12
+      },
+      "mixed_groups": 9,
+      "optimizer_steps": 7,
+      "cuda_memory": {
+        "peak_allocated_bytes": 499874816,
+        "peak_reserved_bytes": 656408576
+      },
+      "validation_before": 21,
+      "validation_after": 20
+    }
+  ]
+}

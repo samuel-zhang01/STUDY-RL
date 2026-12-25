@@ -8,7 +8,7 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Text} from '@astryxdesign/core/Text';
 import {SideNavItem} from '@astryxdesign/core/SideNav';
 import {
-  BookOpenCheck, ChartColumn, Compass, Download, FlaskConical, History,
+  ArrowUpToLine, BookOpenCheck, ChartColumn, ChevronLeft, ChevronRight, Compass, Cpu, Download, FlaskConical, History,
   ListTree, Menu, NotebookPen, PanelLeftClose, Route, Search, SquareChartGantt, X,
 } from 'lucide-react';
 
@@ -18,6 +18,7 @@ const destinations = [
   ['curriculum', 'Course map', ListTree],
   ['statistics', 'Statistical foundations', ChartColumn],
   ['labs', 'Experiments', FlaskConical],
+  ['read/llm-lab-readme', 'LLM training lab', Cpu],
   ['downloads', 'Notebooks & downloads', Download],
   ['atlas', 'Visual explanations', Route],
   ['review', 'Revision queue', History],
@@ -62,8 +63,33 @@ function teachingFigure() {
     h('p', {className:'figure-note'}, `For independent draws from a normal population, the 95% t interval is ${mean} ± ${critical95.toFixed(3)} × ${se.toFixed(2)}, about ${(mean-margin).toFixed(1)} to ${(mean+margin).toFixed(1)}.`));
 }
 
-export function shellMarkup() {
-  const markup = {navigation:navigation(), figure:teachingFigure(),
+function sectionNav() {
+  const button = (name, symbol, action) =>
+    h('button', {type:'button', 'aria-label':name, 'data-jump':action}, icon(symbol));
+  return h(HStack, {as:'nav', className:'section-jump', 'aria-label':'Reading shortcuts', vAlign:'center', gap:1},
+    button('Previous section', ChevronLeft, 'previous'),
+    h('select', {'aria-label':'Jump to section'}),
+    button('Next section', ChevronRight, 'next'),
+    button('Back to lesson top', ArrowUpToLine, 'top'));
+}
+
+function rolloutFigure(group) {
+  // Build from the published trace. Never turn model outputs into HTML.
+  return h(VStack, {as:'figure', className:'rollout', gap:3, 'aria-labelledby':'rollout-prompt'},
+    h('figcaption', {id:'rollout-prompt'}, group.prompt),
+    h('p', null, 'Which answer earns a positive advantage? Choose a sample to see the calculation.'),
+    h('ol', null, group.samples.map((s, i) =>
+      h('li', {key:i}, h('button', {type:'button', 'aria-label':'Sample '+(i+1)+', '+s.text,
+          'aria-pressed':false, 'data-exact':s.reward, 'data-format':Number(s.valid_format)},
+        h('small', null, '0'+(i+1)), h('code', null, s.text),
+        h('i', {'aria-hidden':true}), h('strong', null, ''))))),
+    h('output', {'aria-live':'polite'}, 'All four answers reached the end token. Only an exact integer earns a point.'),
+    h('label', null, h('input', {type:'checkbox'}), 'Reward format alone'),
+    h('small', null, 'RTX 3080 · SmolLM2-135M · Round '+group.round));
+}
+
+export function shellMarkup(group) {
+  const markup = {navigation:navigation(), figure:teachingFigure(), sectionNav:sectionNav(), rollout:rolloutFigure(group),
     menu:icon(Menu), close:icon(X), search:icon(Search), focus:icon(PanelLeftClose)};
   return Object.fromEntries(Object.entries(markup).map(([key, element]) =>
     [key, renderToStaticMarkup(element)]));

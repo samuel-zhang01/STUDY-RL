@@ -33,6 +33,14 @@ def main():
                 assert required in names, f"{bundle.name}: missing {required}"
                 assert archive.read(required) == (ROOT / required).read_bytes(), f"Stale {required}"
             assert not any("__pycache__" in n or ".executed." in n or ".env" in Path(n).parts for n in names)
+            if 18 <= int(week.name.split("-")[1]) <= 21:
+                for required in ["llm-lab/requirements-nvidia.txt", "llm-lab/tests/test_training.py",
+                                 "llm-lab/llm_lab/rloo.py", "llm-lab/lessons/06-online-rloo.md",
+                                 "llm-lab/lessons/07-verifier-audit.md", "llm-lab/data/sft_train.jsonl",
+                                 "llm-lab/workbook.ipynb", "llm-lab/results/rloo_training.json"]:
+                    assert required in names, f"{bundle.name}: missing {required}"
+                    assert archive.read(required) == (ROOT / required).read_bytes(), f"Stale {required}"
+                assert not any("/runs/" in n or n.endswith(".safetensors") for n in names)
             archive.extractall(temp)
             cells = json.loads(notebook.read_text())["cells"]
             setup = "".join(next(c for c in cells if c["cell_type"] == "code")["source"])

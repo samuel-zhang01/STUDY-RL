@@ -123,3 +123,92 @@
  .article .execution-receipt>summary{padding:10px 12px}
 }
 @media print{.lesson-materials,.lesson-secondary,.reader-controls,.section-actions,.equation-tools,.notebook-bridge,.lesson-journey{display:none!important}.article .section-heading{display:block;break-after:avoid}.article .equation-block{border:0;padding:0}.article .equation-block .katex-display{overflow:visible}.article .execution-receipt>div{display:block!important}}
+
+/* Compact chapter controls. Preserve the paper palette of the lesson reader. */
+.lab-heading {max-inline-size:55rem;margin-block-end:1rem}
+.lab-heading h1 {font-size:clamp(2rem,4vw,3rem);line-height:1.12;margin:0;text-wrap:balance}
+.lab-heading .eyebrow {margin:0 0 .5rem;letter-spacing:normal}
+.lab-path,.lab-sequence,.lab-entry {display:flex;align-items:center;gap:.5rem 1.5rem;flex-wrap:wrap}
+.lab-path {margin-block-end:1rem;border-bottom:thin solid var(--line);padding-block-end:.75rem}
+.lab-path select,.section-jump select {
+  min-inline-size:0;max-inline-size:100%;min-block-size:2.75rem;
+  padding-inline:.75rem;color:var(--ink);background:var(--paper);
+  border:thin solid var(--line);border-radius:.5rem;font-size:1rem;text-overflow:ellipsis;
+}
+.lab-path select {order:-1;flex:1 1 12rem;max-inline-size:26rem}
+.lab-path a,.lab-sequence a,.lab-entry {
+  display:flex;align-items:center;min-block-size:2.75rem;font-size:.875rem;
+  font-weight:500;color:var(--green);text-underline-offset:.25rem;
+}
+.lab-sequence,.lab-entry {justify-content:space-between;border-block:thin solid var(--line);padding-block:.75rem;margin-block:1.5rem}
+.lab-entry {margin-block-start:0;border-block-start:0;padding-block-start:0;text-decoration:none}
+.lab-entry strong {font:400 1.5rem/1.25 Georgia,serif;color:var(--ink)}
+.lab-entry small {font-size:.875rem;text-decoration:underline}
+.lab-entry:hover small,.lab-sequence a:hover,.lab-path a:hover {text-decoration-thickness:.125rem}
+main .rollout {
+  display:flex;flex-direction:column;gap:.75rem;max-inline-size:46rem;
+  margin:0 0 1.5rem;padding:1.25rem;border-radius:var(--radius);
+  background:var(--soft);border:thin solid var(--line);color:var(--ink);
+}
+.rollout figcaption {font:400 1.5rem/1.25 Georgia,serif;text-wrap:balance}
+.rollout :is(p,output,label) {margin:0;font-size:.9375rem;line-height:1.5}
+.rollout ol {list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;padding:0;margin:0}
+.rollout li {margin:0;min-inline-size:0}
+.rollout button {
+  display:grid;width:100%;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem;
+  padding:.75rem;background:var(--paper);color:var(--ink);text-align:start;min-block-size:4.5rem;align-content:center;
+  border:thin solid var(--line);border-radius:.5rem;line-height:1.25;font-variant-numeric:tabular-nums;
+}
+.rollout button:is(:hover,[aria-pressed=true]) {border-color:var(--green)}
+.rollout button[aria-pressed=true] {outline:thin solid var(--green);background:color-mix(in srgb,var(--lime) 32%,var(--paper))}
+.rollout button code {font-size:1.25rem;padding-inline-start:.5rem;border-inline-start:thin solid var(--line)}
+.rollout button:not([data-sign]) i {visibility:hidden}
+.rollout small {font-size:.75rem;line-height:1.5;color:var(--muted)}
+.rollout button strong {grid-area:1/3;justify-self:end;font-size:.875rem;font-weight:600}
+.rollout button i {grid-column:1/-1;grid-row:2;background:var(--line);block-size:.25rem;position:relative}
+.rollout button i::before,.rollout button i::after {content:"";position:absolute;inset-inline-start:50%}
+.rollout button i::before {block-size:.75rem;inset-block-start:-.25rem;border-inline-start:thin solid var(--muted)}
+.rollout button i::after {inline-size:var(--extent,0);block-size:100%;background:var(--green)}
+.rollout button[data-sign=negative] i::after {transform:translateX(-100%);background:var(--figure-se)}
+.rollout output {min-block-size:3em;font-variant-numeric:tabular-nums}
+.rollout label {display:flex;align-items:center;gap:.75rem;min-block-size:2.75rem;cursor:pointer;border-block-start:thin solid var(--line)}
+.rollout input {width:1.25rem;height:1.25rem;accent-color:var(--green);margin:0}
+:is(.section-jump,.rollout,.lab-path,.lab-sequence) :is(select,button,input,a):focus-visible {
+  outline:.1875rem solid var(--green);outline-offset:.1875rem;
+}
+.reader-grid>.section-jump {display:none}
+@media screen and (max-width:53.125rem) {
+  .reader-grid>.section-jump:not([hidden]) {
+    position:fixed;inset:auto 0 0;z-index:18;background:var(--paper);
+    display:flex;align-items:center;gap:.25rem;border-block-start:thin solid var(--line);
+    padding:.5rem max(.75rem,env(safe-area-inset-right)) calc(.5rem + env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));
+  }
+  .section-jump select {flex:1;width:0;font-size:1rem}
+  .section-jump button {
+    display:grid;place-items:center;min-inline-size:2.75rem;min-block-size:2.75rem;
+    padding:0;color:var(--ink);background:transparent;border:0;border-radius:.5rem;
+  }
+  .section-jump button:disabled {cursor:default;opacity:.4}
+  .section-jump button:enabled:hover {background:var(--soft)}
+  .reader-grid:has(.section-jump) {padding-block-end:calc(4rem + env(safe-area-inset-bottom))}
+  html:has(.section-jump:not([hidden])) {scroll-padding-block-end:calc(4.5rem + env(safe-area-inset-bottom))}
+  body:has(.section-jump:not([hidden])) .toast {bottom:calc(5rem + env(safe-area-inset-bottom))}
+  .reader-grid>.article {scroll-margin-block-start:4.5rem}
+  .article pre:not(.mermaid) {padding-block-start:3.75rem}
+  .article .code-copy {min-block-size:2.75rem;min-inline-size:3.75rem}
+  .article pre code:is(.language-bash,.language-shell,.language-powershell) {white-space:pre-wrap;overflow-wrap:anywhere}
+  .reader-controls .reading-toolbar select,.lesson-material-select select,#search-input {font-size:1rem}
+  .article .table-scroll {overscroll-behavior-inline:contain}
+}
+@media (max-width:40.625rem) {
+  .lab-path {gap:0 .75rem;justify-content:space-between;padding-block-end:.25rem}
+  .lab-path select {flex-basis:100%;max-inline-size:none}
+  .lab-path a {font-size:.8125rem}
+  main .rollout {padding:1rem;gap:.5rem}
+  .rollout button {padding:.75rem .5rem;gap:.5rem .375rem;min-block-size:4.5rem}
+  .rollout button strong {font-size:.8125rem}
+  .rollout figcaption {font-size:1.375rem}
+  .rollout :is(p,output,label) {font-size:.875rem}
+  .lab-heading h1 {overflow-wrap:anywhere}
+  .lab-entry {gap:.25rem}
+}

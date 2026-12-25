@@ -15,6 +15,9 @@
 Use alongside [the notes](notes.tex) and [the workbook](workbook.ipynb).
 The numerical examples are deliberately simple models of selection and reward design.
 
+**Try it on a saved run.** [Audit the LLM verifier](../llm-lab/lessons/07-verifier-audit.md).
+Rescore 64 recorded answers and find a wrong answer that a weaker rule would reinforce.
+
 **Statistics companion:** [An improved proxy can accompany a worse held-out outcome](#statistics-bridge-an-improved-proxy-can-accompany-a-worse-held-out-outcome) · [Regression and validation](../docs/statistics/06-regression-validation.md) · [Statistical claims](../docs/statistics/09-statistical-claims.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 
 **Start here.** Construct a reward-hacking counterexample, name the intended outcome, then evaluate a frozen policy using an independent endpoint rather than the optimized proxy.

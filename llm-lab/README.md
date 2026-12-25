@@ -1,9 +1,10 @@
 # Practical LLM post-training lab
 
 Train a real pretrained language model with LoRA, save its adapter, reload it,
-and measure its answers. Then continue with DPO and examine what quantisation
-changes. This optional track accompanies weeks 18–21; start after the policy
-gradient and PPO lessons in weeks 7–9.
+and measure its answers. Compare offline DPO with online RLOO from the same
+supervised checkpoint. In RLOO the model samples its own answers and a
+verifier scores them before each update. This optional track accompanies
+weeks 18–21. Start after the policy gradient and PPO lessons in weeks 7–9.
 
 The default is [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct).
 It is already instruction-tuned: “base” below means the **starting checkpoint
@@ -22,14 +23,16 @@ general reasoning ability.
 | [3. Quantisation and QLoRA](lessons/03-quantisation-and-qlora.md) | Calculate codes, scales, errors, and memory; distinguish uniform int4, NF4, and compute precision |
 | [4. Preferences and rewards](lessons/04-preferences-and-rewards.md) | Derive DPO, calculate its gradient direction, and connect preference learning to GRPO/RLOO and verifiers |
 | [5. Running a training project](lessons/05-running-a-training-project.md) | Design splits, compare checkpoints, diagnose failures, and report results with evidence |
+| [6. Train an LLM with online rewards](lessons/06-online-rloo.md) | Score four real answers, compute leave-one-out advantages, run RLOO and reload the adapter |
+| [7. Audit a reward before scaling up](lessons/07-verifier-audit.md) | Rescore a recorded run and compare sampling budgets on one GPU |
 
 Work through the [numerical workbook](workbook.ipynb) before a longer training run.
 For an **RTX 5090**, use the [NVIDIA setup and training guide](NVIDIA.md).
 
 ## Start learning without training a model
 
-Read lessons 1 and 2, predict the worked examples, then work through the eight
-numerical workbook exercises. Continue with lessons 3–5 and read the corresponding
+Read lessons 1 and 2, predict the worked examples, then work through the nine
+numerical workbook exercises. Continue with lessons 3–7 and read the corresponding
 functions in the trainer. The workbook and unit tests use small local tensors;
 they do not download or train a pretrained language model. The training commands
 below are optional exercises for when you are ready to use your hardware.
@@ -90,7 +93,7 @@ quantisation library alone does not change this trainer's supported devices.
 2. Evaluate the starting model with fixed greedy decoding:
 
    ```bash
-   python -m llm_lab.evaluate --data data/sft_test.jsonl --output runs/base/evaluation.json
+   python -m llm_lab.evaluate --data data/sft_validation.jsonl --output runs/base/validation.json
    ```
 
 3. Train an SFT adapter. `--steps` counts **optimizer updates**, so batch size 2
@@ -100,7 +103,7 @@ quantisation library alone does not change this trainer's supported devices.
    ```bash
    python -m llm_lab.train --method sft --data data/sft_train.jsonl --eval-data data/sft_validation.jsonl --output runs/sft --steps 30 --batch-size 2 --gradient-accumulation 2 --lr 0.0005
    python -m llm_lab.inference --adapter runs/sft --prompt "Compute 3 + 4. Reply with just the integer."
-   python -m llm_lab.evaluate --adapter runs/sft --data data/sft_test.jsonl --output runs/sft/evaluation.json
+   python -m llm_lab.evaluate --adapter runs/sft --data data/sft_validation.jsonl --output runs/sft/validation.json
    ```
 
 4. Continue that adapter with preference optimisation. The reference scores are
@@ -109,8 +112,21 @@ quantisation library alone does not change this trainer's supported devices.
 
    ```bash
    python -m llm_lab.train --method dpo --adapter runs/sft --data data/preferences_train.jsonl --eval-data data/preferences_validation.jsonl --output runs/dpo --steps 20 --batch-size 2 --gradient-accumulation 2 --lr 0.00005 --beta 0.1
-   python -m llm_lab.evaluate --adapter runs/dpo --data data/sft_test.jsonl --output runs/dpo/evaluation.json
+   python -m llm_lab.evaluate --adapter runs/dpo --data data/sft_validation.jsonl --output runs/dpo/validation.json
    ```
+
+5. For **online RL**, branch directly from `runs/sft`. You can skip the DPO
+   step. Sample fresh groups, update the adapter and evaluate it on the
+   same validation prompts as in step 3.
+
+   ```bash
+   python -m llm_lab.rloo --adapter runs/sft --output runs/rloo --rounds 4 --prompts 4 --group-size 4 --microbatch 2
+   python -m llm_lab.evaluate --adapter runs/rloo --data data/sft_validation.jsonl --output runs/rloo/validation.json
+   ```
+
+   See [lesson 6](lessons/06-online-rloo.md) for the math, measurements,
+   and how to recognise an all-tied batch. Reserve `data/sft_test.jsonl`
+   for the final comparison after you have chosen your settings.
 
 These are short teaching runs, not tuned hyperparameters. Use validation for
 changes to learning rate, rank, steps, or data; inspect the test comparison after
@@ -123,6 +139,7 @@ which paths were executed and includes the observed results.
 |---|---|
 | [training.py](llm_lab/training.py) | Completion labels, causal shift, token sums, DPO margins, and gradient accumulation |
 | [train.py](llm_lab/train.py) | Device selection, adapter creation, training loop, evaluation, checkpoint metadata |
+| [rloo.py](llm_lab/rloo.py) | Draw fresh answers, apply an EOS-aware reward and update LoRA with a leave-one-out baseline |
 | [inference.py](llm_lab/inference.py) | Load the recorded base revision plus adapter; apply the same chat template |
 | [data.py](llm_lab/data.py) | Reproducible group splits and a strict integer verifier |
 | [evaluate.py](llm_lab/evaluate.py) | Generate held-out answers; measure correctness and format separately |
@@ -155,7 +172,7 @@ integer verifier only applies to this addition task; design a suitable evaluator
 for another domain.
 
 For online verifiable-reward RL, continue to
-[week 20](../week-20-grpo-rloo-rlvr/teaching_guide.md). Its small runnable project
-and lesson 4 explain group baselines and reward failures. This lab adds real
-pretrained-model SFT/DPO; full pretrained-model PPO/GRPO training is a further
-extension, not an implemented command here.
+[week 20](../week-20-grpo-rloo-rlvr/teaching_guide.md). Its finite examples and
+[lesson 6](lessons/06-online-rloo.md) connect the score gradient to real
+pretrained-model rollouts. This trainer implements one-step RLOO. The course
+treats PPO and GRPO separately.

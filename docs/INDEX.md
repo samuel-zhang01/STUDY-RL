@@ -13,7 +13,7 @@ A 24-week core curriculum, an applied audit in week 25, and a causal-biology ext
 - **November upgrade**: [scope and acceptance criteria](UPGRADE_PLAN.md)
 - **November validation**: [materials, notebook, website, and release evidence](UPGRADE_REVIEW.md)
 - **Causal biology**: [one-week lesson](../week-26-causal-discovery-biological-data/teaching_guide.md) · [research and source notes](../research/causal_biology.md)
-- **Practical LLM post-training**: [LoRA, QLoRA, DPO and quantisation lab](../llm-lab/README.md) · [RTX 5090 setup](../llm-lab/NVIDIA.md)
+- **Practical LLM post-training**: [LoRA, QLoRA, DPO and online RLOO lab](../llm-lab/README.md) · [RTX 5090 setup](../llm-lab/NVIDIA.md)
 - **Earlier teaching review (6 October snapshot)**: [archived teaching review](archive/TEACHING_REVIEW.md)
 - **Earlier teaching validation**: [archived per-week results](archive/teaching_validation.tsv)
 - **Notation and common distinctions**: [glossary](GLOSSARY.md)

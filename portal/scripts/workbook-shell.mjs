@@ -30,7 +30,9 @@ export async function buildWorkbookShell(root, out) {
   });
   const {shellMarkup} = await import(pathToFileURL(path.join(stage, 'workbook-shell.mjs')));
   let html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8');
-  for (const [key, markup] of Object.entries({...shellMarkup(), ...buildWorkbookIcons(root, out)})) {
+  const trace = JSON.parse(fs.readFileSync(path.join(out, 'assets/llm-lab/results/rloo_training.json')));
+  const group = trace.groups.find(g => g.round === 2 && g.id === 'add-05-11');
+  for (const [key, markup] of Object.entries({...shellMarkup(group), ...buildWorkbookIcons(root, out)})) {
     html = html.replaceAll('<!--workbook:'+key+'-->', markup);
   }
   fs.writeFileSync(path.join(out, 'index.html'), html);

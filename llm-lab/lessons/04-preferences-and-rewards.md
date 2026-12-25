@@ -8,10 +8,11 @@ Prerequisites: [lesson 1](01-llms-as-policies.md), [LoRA](02-real-lora-training.
 [week 20: group RL](../../week-20-grpo-rloo-rlvr/teaching_guide.md), and
 [week 21: reward hacking](../../week-21-reward-hacking-oversight/teaching_guide.md).
 
-The new lab runs **offline LoRA DPO** on correct-versus-incorrect addition pairs.
-The online RLOO/GRPO material below explains the next connection; its runnable implementation
-is [week 20's separate toy trainer](../../week-20-grpo-rloo-rlvr/project/train.py).
-The new pretrained-model lab does not claim to run a full GRPO training pipeline.
+The lab runs **offline LoRA DPO** on fixed addition pairs.
+[Lesson 6](06-online-rloo.md) trains the same starting adapter with online
+RLOO. [Week 20's separate toy trainer](../../week-20-grpo-rloo-rlvr/project/train.py)
+lets you compare group estimators. The pretrained-model exercise uses
+one update per fresh batch without GRPO's reward standardisation.
 
 ## Analogy: changing a menu without abandoning familiar choices
 

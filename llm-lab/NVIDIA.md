@@ -1,4 +1,4 @@
-# LoRA and QLoRA on your RTX 5090
+# LLM training on your RTX 5090
 
 The desktop RTX 5090 uses Blackwell and has 32 GB GDDR7. Start by running the
 135M model to check the complete pipeline, then increase model size and context
@@ -63,11 +63,25 @@ After this succeeds, run the [README experiment](README.md#run-the-full-small-ex
 with `--device cuda`. Ordinary LoRA freezes the original weights and learns
 floating-point adapters; it does not quantise the base.
 
+## Train on rewards from fresh answers
+
+Go to [lesson 6](lessons/06-online-rloo.md) for the four commands from SFT to
+online RLOO and validation. Use the 30-step SFT checkpoint for this experiment.
+A two-step setup check can leave every answer in the wrong format, giving
+zero reward contrast and zero updates. The [recorded trace](results/rloo_training.json)
+shows what mixed and tied groups look like.
+
+On a desktop 5090, spend the first extra capacity on a controlled comparison.
+[Lesson 7](lessons/07-verifier-audit.md) holds the completion budget fixed
+while increasing answers per prompt from two to eight. Compare peak memory,
+the fraction of groups with a learning signal and the number of correct
+validation answers. Then try a larger checkpoint.
+
 ## 3. Run actual 4-bit QLoRA
 
 ```bash
 python -m llm_lab.train --device cuda --quantization nf4 --method sft --data data/sft_train.jsonl --eval-data data/sft_validation.jsonl --output runs/5090-qlora-smoke --steps 2 --batch-size 1 --gradient-accumulation 2 --gradient-checkpointing
-python -m llm_lab.evaluate --device cuda --quantization nf4 --adapter runs/5090-qlora-smoke --data data/sft_test.jsonl --output runs/5090-qlora-smoke/evaluation.json
+python -m llm_lab.evaluate --device cuda --quantization nf4 --adapter runs/5090-qlora-smoke --data data/sft_validation.jsonl --output runs/5090-qlora-smoke/validation.json
 ```
 
 This path loads the frozen base through `BitsAndBytesConfig` with NF4 and
@@ -110,6 +124,24 @@ Actual memory depends on sequence lengths, attention kernels, quantisation
 metadata, and adapter targets. Inspect recorded peak CUDA memory before
 increasing batch size; 32 GB is not all available for weights.
 
+### A larger online run
+
+Use a fresh directory for each stage. These settings were exercised on a
+smaller CUDA card. They give a concrete second experiment for your 5090.
+They use the same 192 training prompts as the 135M run. The model and SFT
+budget both change, so this is a pipeline check rather than a model ranking.
+
+```bash
+python -m llm_lab.train --device cuda --model HuggingFaceTB/SmolLM2-1.7B-Instruct --method sft --data data/sft_train.jsonl --eval-data data/sft_validation.jsonl --output runs/large-sft --steps 8 --batch-size 1 --gradient-accumulation 4 --lr 0.0002 --gradient-checkpointing
+python -m llm_lab.evaluate --device cuda --adapter runs/large-sft --data data/sft_validation.jsonl --output runs/large-sft/validation.json
+python -m llm_lab.rloo --device cuda --adapter runs/large-sft --output runs/large-rl --rounds 2 --prompts 4 --group-size 4 --microbatch 1
+python -m llm_lab.evaluate --device cuda --adapter runs/large-rl --data data/sft_validation.jsonl --output runs/large-rl/validation.json
+```
+
+Check the number of mixed groups before increasing rounds. If every answer
+is already correct, improve the task's difficulty and hold out new problem
+groups. A bigger GPU cannot create a reward difference between four successes.
+
 ## 5. Move adapters between machines
 
 Copy the entire run directory, including adapter weights/config, tokenizer
@@ -140,7 +172,6 @@ mid-run resume is not saved.
 | Out of memory | Batch size 1, shorter max length, checkpointing, then smaller model or NF4; accumulation preserves examples/update without keeping all microbatches in memory |
 | Loss improves, answers deteriorate | Compare exact-match and format metrics; inspect target masks, rejected labels, length cutoffs, and overfitting |
 
-The local validation machine has MPS and no NVIDIA device. The CUDA/NF4 paths
-are implemented and their device selection is tested, but **RTX 5090 training
-and larger-model VRAM have not been measured here**. Run the smoke commands
-above on your 5090 before treating that hardware path as validated.
+See [validation](VALIDATION.md) for measured RTX 3080 checks on 135M and
+1.7B models. The 5090 and 7B configuration remain unmeasured. Record your
+own peaks before scaling the batch or token budget.

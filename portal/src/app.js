@@ -1,3 +1,4 @@
+import {openLabReading} from './llm-lab.js';
 import {KEY,mergeBackup,milestoneCount,searchDocuments} from './state.js';
 import {createProgressStore,FIELD_PREFIX,NOTE_PREFIX} from './progress-store.js';
 import {readingToolbar,mountReader,mountFigureZoom,applyReading,issueURL} from './reader.js';
@@ -52,7 +53,7 @@ function sidebar(){
  $('week-nav').innerHTML=catalog.tracks.map((t,i)=>`<details ${i===0?'open':''}><summary><span class="track-no">${pad(i+1)}</span>${esc(t.title)}</summary>${t.weeks.map(n=>{const w=weekBy(n);return `<a class="week-link" href="${weekRoute(n)}" data-week="${pad(n)}"><span class="week-no">${pad(n)}</span><span>${esc(w.title)}</span></a>`}).join('')}</details>`).join('');
 }
 function activeNav(page,n){
- document.querySelectorAll('.primary-nav a').forEach(a=>{a.dataset.nav=a.hash.slice(2);if(a.dataset.nav===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ document.querySelectorAll('.primary-nav a').forEach(a=>{a.dataset.nav=a.hash.slice(2);if(a.dataset.nav===page||(a.dataset.nav==='read/llm-lab-readme'&&page==='read'&&n?.startsWith('llm-lab-')))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  document.querySelectorAll('[data-week]').forEach(a=>{if(a.dataset.week===pad(n)){a.setAttribute('aria-current','page');a.closest('details').open=true;}else a.removeAttribute('aria-current');});
 }
 function art(type){
@@ -75,6 +76,7 @@ function home(){
    <div class="cover-actions"><a class="button" href="${lastWeek?resumeRoute:'#/start'}">${lastWeek?'Resume week '+pad(n):'Start your first session'} <span aria-hidden="true">→</span></a>
    <a href="${lastWeek?'#/start':'#/curriculum'}">${lastWeek?'Getting started':'Browse the course map'}</a></div></div>
    ${$('home-figure').innerHTML}</section>
+ <a class="lab-entry" href="#/read/llm-lab-lessons-06-online-rloo"><strong>Train an LLM with online rewards</strong><small>Try four answers here, then run RLOO on your GPU →</small></a>
  <div class="dashboard-grid"><section class="continue-card"><p class="eyebrow">${lastWeek?'Current lesson':'First lesson'}</p><h2>${pad(n)}. ${esc(w.title)}</h2><p>${esc(w.question)}</p><div class="step-row">${['explain','calculate','transfer','evaluate'].map(k=>`<span class="step-pill ${checked[k]?'complete':''}">${checked[k]?'✓ ':''}${k[0].toUpperCase()+k.slice(1)}</span>`).join('')}</div><a class="button" href="${lastWeek?resumeRoute:weekRoute(1)}">${lastWeek?'Continue this lesson':'Open the teaching companion'} →</a></section>
  <section class="first-card evidence-card"><p class="eyebrow">Statistics in practice</p><h2>Do more episodes mean more evidence?</h2><p>Eight episodes from one trained agent share a history. Find out why the unit you count can change your uncertainty.</p><a class="text-link" href="#/labs?experiment=clustered-bootstrap">Try the dependence experiment →</a><a href="#/statistics">Build your statistical foundations ↗</a></section></div>
  <div class="stats-row"><span><strong>26</strong> complete weekly lessons</span><span><strong>25</strong> interactive investigations</span><span><strong>${milestoneCount(state)}/104</strong> milestones recorded</span></div>
@@ -113,7 +115,13 @@ function statisticalThread(w){
 }
 const lessonViews=[['guide','Teaching companion'],['lecture','Full lesson'],['workbook','Workbook'],['reading','Further reading'],['project','Project code']];
 function lessonMaterials(w,view){return `<div class="lesson-materials"><nav class="tabbar" aria-label="Lesson materials">${lessonViews.map(([v,t])=>`<a href="${weekRoute(w.number,v)}" aria-current="${view===v?'page':'false'}">${t}</a>`).join('')}</nav><label class="lesson-material-select" for="lesson-material">Material<select id="lesson-material">${lessonViews.map(([v,t])=>`<option value="${v}" ${view===v?'selected':''}>${t}${v==='workbook'?' · local Jupyter':''}</option>`).join('')}</select></label></div>`;}
-function lessonResources(w){return `<details class="lesson-meta-panel"><summary aria-label="Resources and prerequisites">Resources</summary><div class="lesson-meta">${w.prerequisites.length?w.prerequisites.map(n=>`<a href="${weekRoute(n)}">Recall week ${pad(n)}</a>`).join(''):'<a href="#/routes">Check the prerequisites</a>'}<a href="#/read/learning-path?section=one-delivery-decision-across-the-course">Trace the delivery example across weeks</a><a href="#/asset/${encodeURIComponent(w.pdf)}">Lecture PDF ↗</a><a href="#/downloads?week=${w.number}">Notebook & weekly bundle ↓</a></div></details>`;}
+function labResource(n){
+ if(![7,8,9,18,19,20,21].includes(n))return '';
+ const target=n===21?'lessons-07-verifier-audit':n===18?'readme':'lessons-06-online-rloo';
+ const label=n===21?'Audit a reward':n===18?'Train an adapter':'Online RLOO';
+ return `<a href="#/read/llm-lab-${target}">LLM lab · ${label} →</a>`;
+}
+function lessonResources(w){return `<details class="lesson-meta-panel"><summary aria-label="Resources and prerequisites">Resources</summary><div class="lesson-meta">${w.prerequisites.length?w.prerequisites.map(n=>`<a href="${weekRoute(n)}">Recall week ${pad(n)}</a>`).join(''):'<a href="#/routes">Check the prerequisites</a>'}<a href="#/read/learning-path?section=one-delivery-decision-across-the-course">Trace the delivery example across weeks</a>${labResource(w.number)}<a href="#/asset/${encodeURIComponent(w.pdf)}">Lecture PDF ↗</a><a href="#/downloads?week=${w.number}">Notebook & weekly bundle ↓</a></div></details>`;}
 function notebookBridge(w){const folder=w.notebook.split('/')[0];return `<section class="notebook-bridge" aria-label="Local Jupyter workflow"><div><strong>Read here. Run in local Jupyter.</strong><p>Read these cells here; edit and run them in Jupyter on your computer. The bundle includes the project files and shared helpers.</p></div><a class="button" href="assets/bundles/week-${pad(w.number)}.zip" download>Download week ${pad(w.number)} bundle ↓</a><details class="notebook-options"><summary>Setup & other downloads</summary><p>Extract the bundle, open the notebook in Jupyter, and run setup cells in order. Attempt each exercise before comparing with the supplied reference.</p><div class="download-actions"><a href="#/downloads?week=${w.number}">Installation & workbook instructions →</a><a href="assets/${w.notebook}" download>Notebook only (.ipynb) ↓</a><a href="${github(w.notebook)}" target="_blank" rel="noopener">Preview notebook on GitHub ↗</a><a href="${github(folder,true)}" target="_blank" rel="noopener">Project & exercises on GitHub ↗</a></div></details></section>`;}
 
 function milestones(w){const row=state.weeks[pad(w.number)]||{};return `<section class="milestone-card" id="weekly-progress"><h2>Make the understanding yours.</h2><p>Check a milestone when you have evidence. Reading a solution and implementing it independently are different achievements.</p><div class="milestones">${['explain','calculate','transfer','evaluate'].map(k=>`<label><input type="checkbox" data-milestone="${k}" data-number="${pad(w.number)}" ${row[k]?'checked':''}> ${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div><label for="week-note" class="note-label">Your prediction, your mistake, your next question</label><textarea id="week-note" class="note-input" maxlength="8000" data-note="${pad(w.number)}" placeholder="I expected… because… Changing… showed…">${esc(row.note||'')}</textarea><p class="storage-note" data-persistence>${storageOK?'Saved in this browser. Export your progress to keep a backup or move devices.':'Storage is unavailable. Export before closing this page.'}</p></section>`;}
@@ -131,7 +139,7 @@ async function lesson(number,params,version){
  const inline=main.querySelector('[data-inline-lab]');if(inline)inline.addEventListener('toggle',()=>{if(inline.open&&!inline.dataset.loaded){inline.dataset.loaded='true';mountLab(inline.querySelector('[data-lab-host]'),inline.dataset.inlineLab);}});
 }
 async function enhanceArticle(version){
- main.querySelectorAll('pre:not(.mermaid)').forEach(pre=>{const b=document.createElement('button');b.className='code-copy';b.textContent='Copy';b.type='button';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.querySelector('code')?.textContent||pre.textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1800);}catch{toast('Select the code and copy it with your keyboard.');}});pre.appendChild(b);});
+ main.querySelectorAll('pre:not(.mermaid)').forEach(pre=>{const source=pre.querySelector('code')?.textContent||pre.textContent;const b=document.createElement('button');b.className='code-copy';b.textContent='Copy';b.type='button';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(source);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1800);}catch{toast('Select the code and copy it with your keyboard.');}});pre.appendChild(b);});
  cleanups.push(mountFigureZoom($('article')));
  const diagrams=[...main.querySelectorAll('pre.mermaid')];if(!diagrams.length)return;
  try{
@@ -182,7 +190,19 @@ function library(params){
  function filter(){const q=$('library-query').value.toLowerCase();const shown=pool.filter(d=>(documentTitle(d)+' '+d.path).toLowerCase().includes(q));$('resource-results').innerHTML=shown.map(d=>`<a class="resource-card" href="${d.route}"><p class="eyebrow">${d.kind==='code'?'Source · Python':d.path.startsWith('research/')?'Research dossier':d.path.startsWith('llm-lab/')?'Practical LLM lab':'Course resource'}</p><h3>${esc(documentTitle(d))}</h3><p>${d.kind==='code'?esc(d.path):`${Math.max(1,Math.round(d.words/220))} min reading · Open resource →`}</p></a>`).join('')||'<div class="empty-state"><h2>No matching resources.</h2><p>Try a shorter term or search the whole course.</p></div>';}
  $('library-query').addEventListener('input',filter);filter();
 }
-async function resource(id,version){const doc=await getDoc(id);if(version!==routeVersion)return;main.innerHTML=intro(documentTitle(doc),'Follow the explanation, then return to your week to try a changed-input case.',doc.kind==='code'?'Inspect the implementation':doc.path.startsWith('llm-lab/')?'Practical language-model training':'Supporting your learning')+readingHTML(doc);reader(doc);enhanceArticle(version);}
+async function resource(id,version){
+ const doc=await getDoc(id);
+ if(version!==routeVersion)return;
+ if(doc.path.startsWith('llm-lab/') && doc.kind!=='code'){
+  $('breadcrumbs').textContent='LLM training lab';
+  document.title=documentTitle(doc)+' · STUDY–RL';
+  openLabReading(main,doc,catalog.documents,readingHTML(doc));
+ }else{
+  main.innerHTML=intro(documentTitle(doc),'Follow the explanation, then return to your week to try a changed-input case.',doc.kind==='code'?'Inspect the implementation':'Supporting your learning')+readingHTML(doc);
+ }
+ reader(doc);
+ enhanceArticle(version);
+}
 function assetView(name){if(!catalog.assets.includes(name))throw new Error('That resource is not in the published course.');main.innerHTML=intro(name.split('/').at(-1)==='notes.pdf'?(weekBy(name.match(/week-(\d+)/)?.[1])?.title+' · Lecture PDF'):name.split('/').at(-1),'The original typeset resource, available here and as a download.','Course document')+`<div class="control-row" style="margin-bottom:20px"><a class="button" href="assets/${esc(name)}" target="_blank" rel="noopener">Open PDF in a new tab ↗</a><a class="button secondary" href="assets/${esc(name)}" download>Download PDF ↓</a></div><object class="pdf-frame" data="assets/${esc(name)}" type="application/pdf"><p>Your browser cannot display this PDF inline. Use the open or download button above.</p></object>`;}
 async function render(){
  if($('search-dialog').open)$('search-dialog').close();
@@ -208,6 +228,13 @@ async function render(){
 function syncSidebar(){$('sidebar').inert=state.focus||(matchMedia('(max-width:850px)').matches&&!document.body.classList.contains('menu-open'));}
 window.addEventListener('resize',()=>{if(!matchMedia('(max-width:850px)').matches&&document.body.classList.contains('menu-open'))closeMenu();else syncSidebar();});
 function closeMenu(){document.body.classList.remove('menu-open');$('menu-button').setAttribute('aria-expanded','false');$('menu-backdrop').hidden=true;document.querySelector('.workspace').inert=false;syncSidebar();}
+$('sidebar').addEventListener('click',e=>{
+ const link=e.target.closest('a');
+ if(link?.href===location.href && document.body.classList.contains('menu-open')){
+  closeMenu();
+  $('menu-button').focus();
+ }
+});
 document.querySelector('.skip-link').addEventListener('click',e=>{e.preventDefault();main.focus();main.scrollIntoView();});
 $('menu-button').addEventListener('click',()=>{state.focus=false;document.body.classList.remove('focused');$('focus-button').setAttribute('aria-pressed','false');save();document.body.classList.add('menu-open');$('menu-button').setAttribute('aria-expanded','true');$('menu-backdrop').hidden=false;document.querySelector('.workspace').inert=true;syncSidebar();$('close-menu').focus();});$('close-menu').addEventListener('click',()=>{closeMenu();$('menu-button').focus();});$('menu-backdrop').addEventListener('click',closeMenu);
 $('focus-button').addEventListener('click',()=>{state.focus=!state.focus;document.body.classList.toggle('focused',state.focus);$('focus-button').setAttribute('aria-pressed',String(state.focus));syncSidebar();save();});

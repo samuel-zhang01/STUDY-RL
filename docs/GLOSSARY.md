@@ -163,7 +163,7 @@ For calculations and counterexamples, use [sampling uncertainty](statistics/03-s
 | NF4 | Quantisation | A nonuniform 4-bit codebook motivated by normally distributed weights; differs from uniform signed int4 |
 | BF16 | Numerical precision | A 16-bit floating-point format with fewer significand bits than FP32 but the same exponent width; the lab uses it on supported CUDA hardware |
 | GRPO | LLM RL | Group-relative PO (critic-free, DeepSeekMath 2024) |
-| RLOO | LLM RL | REINFORCE leave-one-out (Ahmadian 2024) |
+| RLOO | LLM RL | [REINFORCE leave-one-out](../llm-lab/lessons/06-online-rloo.md) (Ahmadian 2024) |
 | RLVR | LLM RL | RL with verifiable rewards (R1/Kimi-K1.5 lineage) |
 | PRM / ORM | LLM RL | Process / outcome reward model |
 | CAI | LLM RL | Constitutional AI |

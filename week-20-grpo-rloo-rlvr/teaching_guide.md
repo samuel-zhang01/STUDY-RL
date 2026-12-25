@@ -15,9 +15,11 @@
 Use with [the notes](notes.tex) and [the workbook](workbook.ipynb).
 All numerical cases below are finite examples whose expectations can be enumerated.
 
-**Practical companion:** [LLM lab lesson 4](../llm-lab/lessons/04-preferences-and-rewards.md)
-connects DPO to online rewards; its [strict answer verifier](../llm-lab/llm_lab/data.py)
-and [generation evaluation](../llm-lab/llm_lab/evaluate.py) expose format and cutoff failures.
+**Try it on one GPU.** [Train an LLM with online rewards](../llm-lab/lessons/06-online-rloo.md).
+Predict the advantages for four recorded answers, then run the same estimator
+on your own adapter. [Lesson 4](../llm-lab/lessons/04-preferences-and-rewards.md)
+connects DPO to online rewards. Check the [verifier](../llm-lab/llm_lab/data.py)
+and [generation evaluation](../llm-lab/llm_lab/evaluate.py) for cutoff failures.
 
 **Statistics companion:** [Zero-sum coefficients do not imply a zero policy gradient](#statistics-bridge-zero-sum-coefficients-do-not-imply-a-zero-policy-gradient) · [Expectation and variance](../docs/statistics/02-expectation-variance.md) · [Resampling and dependence](../docs/statistics/05-resampling-dependence.md) · [Textbook source map](../docs/statistics/SOURCES.md).
 

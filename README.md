@@ -4,7 +4,7 @@ A self-paced reinforcement-learning course with a 24-week core, a synthetic
 recruitment-system audit in week 25, and a causal-biology extension in week 26.
 Each week includes a teaching guide, lecture PDF and TeX source, a Jupyter
 workbook, extended reading, a small Python project, and tests. An optional
-five-lesson lab trains real pretrained language models with LoRA and DPO.
+seven-lesson lab trains pretrained language models with LoRA, DPO and online RLOO.
 
 **Start here: [open the complete teaching website](https://study-rl.samuelzhang.co.uk/).**
 Use [How to use this course](https://study-rl.samuelzhang.co.uk/#/start) for your
@@ -191,7 +191,7 @@ not required to read the course or run the local reference exercises.
 | Safety and capstone | 22–24 | CMDPs, Lagrangian methods, shielding, safe matching |
 | Applied audit | 25 | Synthetic ATS policies, propensities, OPE, constraints, audit design |
 | Causal biology | 26 | Confounding, causal identification, environment shifts, noisy data |
-| Practical LLM lab | Alongside 18–21 | Real LoRA SFT/DPO, quantisation, adapter evaluation, QLoRA setup |
+| Practical LLM lab | Alongside 18–21 | Real LoRA SFT/DPO, online RLOO, verifier audits, quantisation and evaluation |
 
 The [curriculum index](docs/INDEX.md) links every weekly artifact. Paper names
 in the notes describe reading topics; the bundled teaching projects are small
@@ -218,7 +218,9 @@ they do not download pretrained weights. The optional training exercises
 download `HuggingFaceTB/SmolLM2-135M-Instruct` from Hugging Face and train
 locally. CPU and Apple Silicon support ordinary LoRA; NF4 QLoRA targets NVIDIA
 CUDA. No paid API is required. Follow [the full lab walkthrough](llm-lab/README.md)
-for data generation, SFT, DPO, saved-adapter inference, and held-out evaluation.
+for data generation, SFT, DPO, saved-adapter inference and held-out evaluation.
+[Train with online rewards](llm-lab/lessons/06-online-rloo.md) from the SFT
+adapter, then [audit the reward and sampling budget](llm-lab/lessons/07-verifier-audit.md).
 See [recorded lab validation](llm-lab/VALIDATION.md) for measured results and
 [the NVIDIA guide](llm-lab/NVIDIA.md) for CUDA installation and hardware checks.
 
@@ -287,7 +289,7 @@ STUDY-RL/
 ├── interactive/          # offline visual learning lab; development browser tests
 ├── learning_projects/    # standard-library games, learner TODOs, references
 ├── research/             # dated source dossiers and reading notes
-├── llm-lab/              # optional LoRA/DPO lab, lessons, synthetic fixtures
+├── llm-lab/              # optional LoRA/DPO/RLOO lab, lessons, synthetic fixtures
 ├── week-NN-topic/
 │   ├── teaching_guide.md
 │   ├── notes.tex, notes.pdf

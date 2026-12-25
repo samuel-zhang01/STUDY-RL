@@ -39,7 +39,7 @@ every topic in a week is a prerequisite for every later topic.
 | Build a foundation | **1 → 2 → 3 → 4**, then 5 → 6 | Compute MC, SARSA and Q-learning targets on the same transition; explain why they differ |
 | Rebuild probability and statistics | [Conditioning → expectation → sampling → comparisons](statistics/README.md), alongside the weekly lessons | Explain a conditional mean, choose the independent unit, and interpret an interval without turning it into a guarantee |
 | Understand policy optimisation | **1–4 → 7 → 8 → 9**, then 10 | Explain an advantage, GAE boundary and both signs of PPO clipping |
-| Understand LLM post-training | **1–4 → 7 → 8 → 9 → 18 → 19 → 20 → 21**; add the [practical lab](../llm-lab/README.md) | Distinguish the rollout policy, reference policy, reward and verifier; evaluate a saved model |
+| Understand LLM post-training | **1–4 → 7 → 8 → 9 → 18 → 19 → 20 → 21**; add the [practical lab](../llm-lab/README.md) and [single-GPU run](../llm-lab/lessons/06-online-rloo.md) | Distinguish the rollout policy, reference policy, reward and verifier; evaluate a saved model |
 | Learn from logged decisions | **1–4 → 11 → 12**; add **5 → 14 → 15** for offline deep RL | Identify support failures before interpreting an offline estimate |
 | Study safety and applied audits | **1–4 → 7–9 → 11 → 22 → 23**; add **5 → 12 → 14 → 24 → 25** | Distinguish an average cost budget, an action filter and evidence for a deployment claim |
 | Study causal biology | **1–3 → 11 → 26**; use week 3's importance weighting, week 11's bandit/OPE material and optionally 14's support discussion | Name identification assumptions and separate effect estimates from prediction accuracy |

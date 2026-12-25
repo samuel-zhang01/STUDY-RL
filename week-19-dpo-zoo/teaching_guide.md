@@ -23,6 +23,9 @@ the complete initial policy as its fixed reference.
 
 **Start here.** Compute a pairwise log-ratio margin and its gradient, then state the label mechanism and evaluate held-out preferences separately from task outcomes.
 
+For a controlled comparison, start [online RLOO](../llm-lab/lessons/06-online-rloo.md)
+from that same SFT checkpoint. Which method needs fresh samples?
+
 ## Learning bridge
 
 Follow [the staged learning path](../docs/LEARNING_PATH.md) when a topic is new.

@@ -10,6 +10,7 @@ import pytest
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from llm_lab import rloo
 from llm_lab.inference import compute_dtype, resolve_device
 from llm_lab.training import (
     cache_reference_logprobs, collate_completions, completion_logprobs,
@@ -198,3 +199,90 @@ def test_cuda_precision_uses_bf16_or_conservative_fp32(monkeypatch):
     monkeypatch.setattr(torch.cuda, "is_bf16_supported", lambda: False)
     assert compute_dtype("cuda") == torch.float32
     assert compute_dtype("cpu") == compute_dtype("mps") == torch.float32
+
+
+class IntegerTokenizer(LocalChatTokenizer):
+    def decode(self, tokens, **kwargs):
+        return "".join({7: "7", 8: "8", 9: " apples"}.get(t, "?") for t in tokens)
+
+
+def example(tokens):
+    return rloo.score_sample(IntegerTokenizer(), [1, 2, 3], tokens, "7")
+
+
+def test_baseline_excludes_self_and_does_not_mix_prompts():
+    assert rloo.advantages([1, 0, 0, 0]) == pytest.approx([1, -1/3, -1/3, -1/3])
+    assert rloo.advantages([0, 1]) == [-1, 1]
+    assert rloo.advantages([1, 1, 1]) == [0, 0, 0]
+    with pytest.raises(ValueError):
+        rloo.advantages([1])
+
+
+def test_score_only_sampled_tokens_through_first_eos_even_when_pad_is_eos():
+    good = example([7, 2, 2])
+    assert good["reward"] == 1 and good["labels"] == [-100, -100, -100, 7, 2]
+    assert example([7])["reward"] == 0
+    assert not example([7])["terminated"]
+    assert example([7, 9, 2])["reward"] == 0
+    assert example([2])["reward"] == 0
+    wrong = example([8, 2])
+    assert wrong["valid_format"] and not wrong["reward"]
+    batch = collate_completions([good, example([7, 9, 2])], 2)
+    logits = torch.zeros(2, 6, 10)
+    logits[0, 2, 7] = math.log(9)
+    logits[0, 3, 2] = math.log(3)
+    logp, counts = completion_logprobs(logits, batch["labels"])
+    assert counts.tolist() == [2, 3]
+    assert logp[0].item() == pytest.approx(math.log(0.5 * 0.25))
+
+
+def test_one_step_increases_preferred_log_odds_and_ties_skip_adam_momentum():
+    model = tiny_adapter(attention_dropout=0.3)
+    model.eval()
+    other = deepcopy(model)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.001)
+    group = [example([7, 2]), example([8, 2]), example([8, 9, 2])]
+    frozen = {n: p.clone() for n, p in model.named_parameters() if not p.requires_grad}
+
+    def contrast():
+        batch = collate_completions(group, 2)
+        with torch.no_grad():
+            logits = model(input_ids=batch["input_ids"], attention_mask=batch["attention_mask"]).logits
+            logp, _ = completion_logprobs(logits, batch["labels"])
+            return logp[0] - logp[1:].mean()
+
+    before = contrast()
+    tied = [group[1]] * 3
+    assert rloo.update(model, optimizer, [group, tied], 2, microbatch=1)["updated"]
+    assert contrast() > before
+    assert all(torch.equal(p, frozen[n]) for n, p in model.named_parameters() if n in frozen)
+    # Include the zero group in the denominator. A full batch and shards agree.
+    stats = rloo.update(other, torch.optim.AdamW(other.parameters(), lr=0.001),
+                        [group, tied], 2, microbatch=3)
+    assert stats["loss"] == pytest.approx(-before.item()/6, abs=1e-5)
+    for p, q in zip(model.parameters(), other.parameters()):
+        assert torch.allclose(p, q, atol=2e-6)
+    previous = [p.clone() for p in model.parameters()]
+    assert not rloo.update(model, optimizer, [tied], 2, microbatch=2)["updated"]
+    assert all(torch.equal(p, q) for p, q in zip(model.parameters(), previous))
+
+
+def test_rollouts_are_fresh_bounded_actions_with_no_gradient_graph():
+    model = tiny_adapter(attention_dropout=0.3)
+    row = dict(prompt="x", completion="7")
+    group = rloo.sample_group(model, IntegerTokenizer(), row, 4, 3)
+    assert not model.training
+    assert len(group) == 4
+    assert all(1 <= len(s["input_ids"]) - 3 <= 3 for s in group)
+    assert all(s["labels"][:3] == [-100] * 3 for s in group)
+    assert all(p.grad is None for p in model.parameters())
+    assert group != rloo.sample_group(model, IntegerTokenizer(), row, 4, 3)
+
+
+@pytest.mark.parametrize("flags", [["--group-size", "1"], ["--rounds", "0"],
+                                   ["--lr", "nan"], ["--microbatch", "0"]])
+def test_invalid_settings_rejected_before_loading_a_checkpoint(flags, tmp_path):
+    with pytest.raises(SystemExit) as exc:
+        rloo.main(["--adapter", "missing", "--output", str(tmp_path), *flags])
+    assert exc.value.code == 2
+    assert not list(tmp_path.iterdir())

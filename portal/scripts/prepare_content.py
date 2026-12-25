@@ -128,15 +128,15 @@ for p in sorted(set(code)):
  DOCS.append(dict(path=rel(p),format='code',kind='code',body=p.read_text(),title=rel(p),download=asset(p)))
 for p in sorted(ROOT.glob('week-*/*.tex')):
  lecture(p)
-for p in [ROOT/'syllabus/syllabus.pdf',ROOT/'requirements.txt',ROOT/'requirements-foundations.txt',ROOT/'requirements-extras.txt',ROOT/'portal/package-lock.json',ROOT/'LICENSE',ROOT/'llm-lab/requirements.txt',ROOT/'study-lab/ppo-signs.svg',ROOT/'week-11-contextual-bandits-ope/figs/fig_ope_bias.json',ROOT/'week-11-contextual-bandits-ope/figs/fig_bias_variance.json']:
+for p in [ROOT/'syllabus/syllabus.pdf',ROOT/'requirements.txt',ROOT/'requirements-foundations.txt',ROOT/'requirements-extras.txt',ROOT/'portal/package-lock.json',ROOT/'LICENSE',ROOT/'llm-lab/requirements.txt',ROOT/'llm-lab/requirements-nvidia.txt',ROOT/'study-lab/ppo-signs.svg',ROOT/'week-11-contextual-bandits-ope/figs/fig_ope_bias.json',ROOT/'week-11-contextual-bandits-ope/figs/fig_bias_variance.json']:
  if p.exists():asset(p)
 # Copy explicitly included lab runtime, excluding tests and repository metadata.
 for filename in ['index.html','app.js','model.js','style.css']:
  asset(ROOT/'study-lab'/filename)
 for filename in ['index.html','app.js','engine.js','style.css','package.json','package-lock.json']:
  asset(ROOT/'interactive'/filename)
-for name in ['llm-lab/results/base_evaluation.json','llm-lab/results/sft_evaluation.json','llm-lab/results/sft_training.json','llm-lab/results/dpo_training.json']:
- if (ROOT/name).is_file():asset(ROOT/name)
+lab_reports=['llm-lab/results/rloo_training.json','llm-lab/results/base_evaluation.json','llm-lab/results/sft_evaluation.json','llm-lab/results/sft_training.json','llm-lab/results/dpo_training.json']
+for name in lab_reports:asset(ROOT/name)
 for p in sorted((ROOT/'docs/archive').glob('*')):
  if p.suffix in {'.md','.tsv'}:asset(p)
 # Small, self-contained per-week downloads. Only declared course materials enter ZIPs.
@@ -149,11 +149,13 @@ for week in sorted(ROOT.glob('week-*')):
  files += [ROOT/name for name in ['requirements.txt','requirements-foundations.txt','requirements-extras.txt','conftest.py','LICENSE','docs/ATTRIBUTION.md']]
  # Week 15 deliberately reuses week 14's logger by file path.
  if week.name.startswith('week-15-'):files.append(ROOT/'week-14-offline-rl-1/project/env.py')
- # These two optional recipes delegate to the real pretrained-model lab.
- if week.name.startswith(('week-18-','week-19-')):
-  for directory,extensions in [('llm-lab/llm_lab',{'.py'}),('llm-lab/data',{'.json','.jsonl'}),('llm-lab/lessons',{'.md'})]:
+ # Keep each language-model week runnable without a separate repository checkout.
+ include_lab = 18 <= int(week.name.split("-")[1]) <= 21
+ if include_lab:
+  files += [ROOT/name for name in lab_reports]
+  for directory,extensions in [('llm-lab/llm_lab',{'.py'}),('llm-lab/tests',{'.py'}),('llm-lab/data',{'.json','.jsonl'}),('llm-lab/lessons',{'.md'})]:
    files += [p for p in (ROOT/directory).rglob('*') if p.is_file() and p.suffix in extensions and '__pycache__' not in p.parts]
-  files += [ROOT/'llm-lab'/name for name in ['README.md','NVIDIA.md','requirements.txt','workbook.ipynb']]
+  files += [ROOT/'llm-lab'/name for name in ['README.md','NVIDIA.md','VALIDATION.md','requirements.txt','requirements-nvidia.txt','workbook.ipynb']]
  name=f'bundles/week-{week.name.split("-")[1]}.zip';dest=ASSETS/name;dest.parent.mkdir(exist_ok=True)
  with zipfile.ZipFile(dest,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as bundle:
   for p in sorted(set(files)):
@@ -161,11 +163,13 @@ for week in sorted(ROOT.glob('week-*')):
     info=zipfile.ZipInfo(rel(p),date_time=(2026,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o644<<16
     bundle.writestr(info,p.read_bytes())
   info=zipfile.ZipInfo('GETTING_STARTED.txt',date_time=(2026,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
+  lab_start = ("Optional GPU track: use a separate environment. Start with llm-lab/NVIDIA.md, "
+               "then llm-lab/lessons/06-online-rloo.md. Model weights download separately.\n") if include_lab else ""
   bundle.writestr(info,f'''STUDY-RL — {week.name}
 Extract this whole ZIP. Keep the weekly directory next to common/.
 Website and setup: https://study-rl.samuelzhang.co.uk/#/downloads?week={int(week.name.split("-")[1])}
 Source: https://github.com/samuel-zhang01/STUDY-RL/tree/main/{week.name}
-Python 3.12 recommended. Create and activate a virtual environment.
+{lab_start}Python 3.12 recommended. Create and activate a virtual environment.
 Weeks 1–4: python -m pip install -r requirements-foundations.txt
 Later weeks: install swig==4.* first, then requirements.txt (see website for compiler requirements).
 Register your kernel: python -m ipykernel install --user --name study-rl --display-name STUDY-RL

@@ -202,8 +202,8 @@ Change one factor while keeping data and evaluation fixed:
 Do not compare different methods at a single noisy seed and declare a general winner.
 Use a small repeated-seed comparison before making a performance claim.
 If a run only establishes that gradients flow and an adapter reloads correctly, report precisely that.
-Once this small project is interpretable, the next extension is a new task or a carefully specified
-online verifier loop—not an automatic assumption that a larger model solves the remaining measurement problems.
+In [lesson 6](06-online-rloo.md), use the same supervised checkpoint to start a
+fresh online verifier loop. Compare its answers before trying a larger model.
 
 ## Self-checks
 

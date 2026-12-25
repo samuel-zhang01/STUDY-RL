@@ -132,10 +132,10 @@ With advantage `+1`, a sampled answer is encouraged; with advantage `−1`, it i
 Token-level credit assignment, PPO clipping, and KL penalties add further machinery.
 [Lesson 4](04-preferences-and-rewards.md) distinguishes these pieces and derives the group baselines.
 
-The new lab actually runs **pretrained-model LoRA SFT and DPO**.
-For an executable online group-RL loop, use
-[week 20's small character-model trainer](../../week-20-grpo-rloo-rlvr/project/train.py).
-That trainer teaches rollout mechanics; it is a separate toy from this pretrained-model lab.
+The lab trains pretrained models with LoRA SFT, offline DPO and
+[online RLOO](06-online-rloo.md). For a smaller example, trace
+[week 20's character-model trainer](../../week-20-grpo-rloo-rlvr/project/train.py)
+and find where each trainer draws fresh answers.
 
 ## Check your understanding before continuing
 

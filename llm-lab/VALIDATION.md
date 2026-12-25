@@ -66,11 +66,42 @@ tests; the earlier pretrained-model runs were not repeated after those changes.
 Training checkpoints remain under ignored `runs/`; these small JSON reports
 are the evidence intended for Git.
 
-## NVIDIA scope
+## Online RL on one NVIDIA GPU
 
-CUDA LoRA, NF4 QLoRA, BF16 selection, and gradient checkpointing are implemented.
-The [RTX 5090 guide](NVIDIA.md) includes installation, actual kernel checks,
-two-step smoke commands, and cautious larger-model starting settings.
-This machine has no NVIDIA GPU, so RTX 5090 execution, CUDA peak memory, and
-the 1.7B/7B examples remain unmeasured here. Run those optional commands on an
-NVIDIA machine when ready to start training.
+On 25 December 2026 the CUDA checks used a desktop **RTX 3080, 10 GB**,
+Linux, Python 3.13.18, PyTorch 2.14.0+cu130, Transformers 5.16.1, PEFT
+0.20.0, Accelerate 1.14.0 and bitsandbytes 0.50.2. These measurements
+do not establish RTX 5090 performance. The 7B recipe remains unmeasured.
+
+Each row starts from a saved SFT adapter, runs fresh on-policy groups and
+reloads the output adapter. The last column shows greedy exact matches
+before and after RLOO on the same 32 **validation** pairs, with a 12-token
+cap. Results use seed 7. See the [run record](results/rloo_training.json)
+for revisions, settings, peaks, the first experiment's 64 answers and its
+paired validation predictions. The other rows have summary records.
+
+| Model and base precision | Rounds × prompts × answers | Mixed groups | Updates | Peak MiB | Exact before → after |
+|---|---|---:|---:|---:|---:|
+| 135M BF16 | 4 × 4 × 4 | 5/16 | 3 | 473 | 21 → 21 |
+| 135M NF4 | 4 × 4 × 4 | 5/16 | 3 | 379 | 10 → 12 |
+| 1.7B BF16 | 2 × 4 × 4 | 2/8 | 1 | 3552 | 31 → 31 |
+| 135M BF16 | 8 × 8 × 2 | 11/64 | 7 | 477 | 21 → 21 |
+| 135M BF16 | 8 × 2 × 8 | 9/16 | 7 | 477 | 21 → 20 |
+
+Peaks are PyTorch allocated bytes divided by $2^{20}$, rounded to MiB,
+from the resident model through online sampling and updates. They exclude
+initial loading, the separate SFT process and driver overhead. These short
+addition prompts have very different memory needs from long reasoning traces.
+
+The 135M runs used [lesson 6](lessons/06-online-rloo.md)'s 30-step SFT
+settings. For NF4 we also set `--quantization nf4 --gradient-checkpointing`
+during SFT and `--quantization nf4` during evaluation. An earlier two-step
+NF4 setup check yielded zero mixed groups in two online rounds. The trainer
+correctly skipped both. The [1.7B recipe](NVIDIA.md) used eight SFT steps.
+
+The saved adapter weights changed in every row. The greedy answer count did
+not always change. For the first row, 59 of 64 sampled training answers
+were valid integers and only 15 were correct. In [lesson 7](lessons/07-verifier-audit.md)
+the larger groups increased the mixed fraction but reduced the number of
+mixed prompts. Sampling conditions and prompts vary. These are single-seed
+execution checks, too small to rank methods or establish generalisation.
