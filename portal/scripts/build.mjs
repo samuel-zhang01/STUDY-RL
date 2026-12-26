@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {buildWorkbookShell} from './workbook-shell.mjs';
 import {fileURLToPath} from 'node:url';
 import {marked} from 'marked';
 import katex from 'katex';
 import sanitizeHtml from 'sanitize-html';
 import {parseHTML} from 'linkedom';
+import {buildBrowserAssets} from './browser-assets.mjs';
+import {withDiagramRenderer} from './diagrams.mjs';
+import {buildWorkbookShell} from './workbook-shell.mjs';
 import {contentFingerprint,interfaceFingerprint,artifactFingerprint,outputFingerprint} from './fingerprints.mjs';
 import {readOutputManifest,safeOutput,outputStatus} from './notebook-outputs.mjs';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -82,7 +84,7 @@ function notebookOutputLabel(doc,cell){
  const concise=purpose?.replace(/^(?:Goal|Purpose|Predict)\.\s*/i,'').split(/(?<=[.!?])\s+/)[0]?.slice(0,180);
  return `${(heading||doc.title).replace(/^Statistical investigation\s*[—–-]\s*/,'')} · cell ${cell.index}${concise?'. '+concise:'. Read the matching explanation and interpretation in this workbook.'}`;
 }
-function render(doc){
+async function render(doc, renderDiagram){
  let input=doc.body||'';let html='';
  if(doc.format==='code')html=`<pre class="code-file"><code>${escape(input)}</code></pre>`;
  else if(doc.format==='notebook')html=outputStatus(execution.notebooks[doc.path])+'<div class="workbook-notice">Read every exercise and code cell here. Download the weekly bundle to run this notebook with its project files in Jupyter. Supplied reference cells demonstrate an implementation; attempt the exercises before comparing.</div>'+doc.cells.map(c=>`<section class="notebook-cell" id="cell-${c.index}" data-cell="${c.index}"><p class="cell-label">Cell ${c.index} · ${c.type==='code'?'Python':'Explanation'}</p>${c.type==='code'?`<pre><code class="language-python">${escape(c.source)}</code></pre>`:markdown(c.source)}${(execution.notebooks[doc.path]?.status==='executed'?execution.notebooks[doc.path]?.cells.find(x=>x.index===c.index)?.outputs||[]:[]).map(output=>safeOutput(output,notebookOutputLabel(doc,c))).join('')}</section>`).join('');
@@ -143,16 +145,34 @@ function render(doc){
  }
  const text=visibleText(article);
  const toc=[...article.querySelectorAll('h2,h3')].map(h=>({id:h.id,title:visibleText(h),level:Number(h.tagName[1])}));
+ // Keep the searchable text, word count and outline independent of SVG markup.
+ if (renderDiagram) {
+  for (const pre of article.querySelectorAll('pre.mermaid')) {
+   const source = pre.textContent;
+   // Older readers call mermaid.run on every diagram, even if it is already drawn.
+   pre.setAttribute('data-processed', 'true');
+   pre.setAttribute('data-source', source);
+   pre.innerHTML = await renderDiagram(source);
+  }
+ }
  return {html:article.innerHTML,text,toc,words:text.split(/\s+/).length};
 }
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(path.join(OUT,'content'),{recursive:true});
-fs.cpSync(path.join(ROOT,'generated/assets'),path.join(OUT,'assets'),{recursive:true});fs.cpSync(path.join(ROOT,'src'),OUT,{recursive:true,filter:p=>!p.endsWith('.jsx')&&path.basename(p)!=='astryx-themes.js'});
+fs.cpSync(path.join(ROOT,'generated/assets'),path.join(OUT,'assets'),{recursive:true});
+await buildBrowserAssets(ROOT, OUT);
 await buildWorkbookShell(ROOT, OUT);
 const index=[];
-for(const doc of byPath.values()){
- const result=render(doc);const base={id:doc.id,path:doc.path,route:doc.route,title:doc.title,kind:doc.kind,format:doc.format,words:result.words,pdf:doc.pdf,download:doc.download};
- fs.writeFileSync(path.join(OUT,'content',doc.id+'.json'),JSON.stringify({...base,...result}));index.push({...base,text:result.text});
+async function writeDocuments(renderDiagram) {
+  for (const doc of byPath.values()) {
+    const result = await render(doc, renderDiagram);
+    const {id, path:source, route, title, kind, format, pdf, download} = doc;
+    const base = {id, path:source, route, title, kind, format, words:result.words, pdf, download};
+    fs.writeFileSync(path.join(OUT, 'content', id + '.json'), JSON.stringify({...base, ...result}));
+    index.push({...base, text:result.text});
+  }
 }
+if (process.argv.includes('--prerender')) await withDiagramRenderer(ROOT, writeDocuments);
+else await writeDocuments();
 const titles=[...byPath.get('docs/STUDY_GUIDE.md').body.matchAll(/^\| (\d\d) \| \[([^\]]+)\]\(([^)]+)\) \| (.*?) \|/gm)].map(m=>({number:Number(m[1]),title:m[2],path:path.posix.normalize(path.posix.join('docs',m[3])),question:m[4]}));
 const trackNames=['Foundations','Deep value learning','Policy optimisation','Decisions from logged data','Multi-agent learning','Offline RL','World models','Exploration & adaptation','Language-model RL','Safety & constraints','Applied audit','Causal biology'];
 const trackWeeks=[[1,2,3,4],[5,6],[7,8,9,10],[11,12],[13],[14,15],[16],[17],[18,19,20,21],[22,23,24],[25],[26]];
@@ -161,13 +181,6 @@ fs.writeFileSync(path.join(OUT,'catalog.json'),JSON.stringify({weeks,tracks:trac
 fs.writeFileSync(path.join(OUT,'search.json'),JSON.stringify(index.map(({id,title,route,path,kind,text})=>({id,title,route,path,kind,text}))));
 fs.writeFileSync(path.join(OUT,'validation.json'),JSON.stringify({documents:index.length,lessons:weeks.length,mathErrors,unresolved},null,2));
 
-// Local copies keep reading, diagrams and plots independent of CDNs.
-function copyDir(from,to,filter=()=>true){fs.cpSync(from,to,{recursive:true,filter});}
-for(const name of ['mermaid','katex'])copyDir(path.join(ROOT,'node_modules',name,'dist'),path.join(OUT,'vendor',name),(p)=>!p.endsWith('.map'));
-for(const name of ['mermaid','katex'])fs.copyFileSync(path.join(ROOT,'node_modules',name,'LICENSE'),path.join(OUT,'vendor',name,'LICENSE'));
-fs.writeFileSync(path.join(OUT,'vendor','packages.json'),JSON.stringify(['mermaid','katex','echarts'].map(name=>{const {version,license,homepage}=JSON.parse(fs.readFileSync(path.join(ROOT,'node_modules',name,'package.json')));return {name,version,license,homepage};}),null,2));
-const chartDir=path.join(OUT,'vendor/echarts');fs.mkdirSync(chartDir,{recursive:true});
-for(const [source,name] of [['dist/echarts.min.js','echarts.min.js'],['LICENSE','LICENSE'],['NOTICE','NOTICE']])fs.copyFileSync(path.join(ROOT,'node_modules/echarts',source),path.join(chartDir,name));
 // Keep the original courier lab self-contained while its links return to the parent lesson reader.
 const courier=path.join(OUT,'assets/interactive');
 let courierHTML=fs.readFileSync(path.join(courier,'index.html'),'utf8').replace('</head>','<link rel="stylesheet" href="portal-bridge.css"><script defer src="portal-bridge.js"></script></head>');

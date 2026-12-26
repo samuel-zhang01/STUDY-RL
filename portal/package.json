@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "benchmark": "node tests/benchmark.mjs",
+    "test:performance": "node --test tests/performance-browser.mjs",
     "serve": "python3 -m http.server 8767 --bind 127.0.0.1 --directory dist",
     "test": "node --test tests/*.test.mjs",
     "verify": "node scripts/fingerprints.mjs --verify"
@@ -20,12 +22,19 @@
     "mermaid": "12.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sanitize-html": "^2.17.0"
+    "sanitize-html": "2.19.0"
   },
   "devDependencies": {
     "@astryxdesign/cli": "0.7.23",
     "@resvg/resvg-js": "2.6.2",
     "esbuild": "0.28.2",
-    "lucide-react": "1.91.0"
+    "lucide-react": "1.91.0",
+    "playwright": "1.64.0",
+    "postcss": "8.5.31"
+  },
+  "overrides": {
+    "linkedom": {
+      "htmlparser2": "12.0.0"
+    }
   }
 }

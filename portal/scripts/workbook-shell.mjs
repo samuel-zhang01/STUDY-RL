@@ -3,6 +3,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 import {build} from 'esbuild';
+import {shellStyles} from './browser-assets.mjs';
 import {buildWorkbookIcons} from './workbook-icons.mjs';
 
 const require = createRequire(import.meta.url);
@@ -35,10 +36,20 @@ export async function buildWorkbookShell(root, out) {
   for (const [key, markup] of Object.entries({...shellMarkup(group), ...buildWorkbookIcons(root, out)})) {
     html = html.replaceAll('<!--workbook:'+key+'-->', markup);
   }
+  // Keep the original cascade with the HTML, including during rollback.
+  // Old HTML already in transit can still request the individual stylesheets.
+  const sheets = ['style', 'plots', 'reader', 'review', 'workbook', 'companion', 'reader-companion', 'companion-labs'];
+  const courseStyles = sheets.map(name => {
+    const css = fs.readFileSync(path.join(root, 'src', name + '.css'), 'utf8');
+    fs.writeFileSync(path.join(out, name + '.css'), css);
+    return css;
+  }).join('\n');
+  html = html.replace('<!--workbook:course-styles-->', () => `<style>${courseStyles}</style>`);
   fs.writeFileSync(path.join(out, 'index.html'), html);
   const vendor = path.join(out, 'vendor/astryx');
   fs.mkdirSync(vendor, {recursive:true});
-  fs.copyFileSync(path.join(stage,'workbook-shell.css'), path.join(vendor,'companion.css'));
+  const styles = fs.readFileSync(path.join(stage, 'workbook-shell.css'), 'utf8');
+  fs.writeFileSync(path.join(vendor, 'companion.css'), shellStyles(styles, html));
   if (fs.existsSync(path.join(stage,'fonts'))) fs.cpSync(path.join(stage,'fonts'),path.join(vendor,'fonts'),{recursive:true});
   fs.copyFileSync(path.join(root,'node_modules/@astryxdesign/cli/LICENSE'),path.join(vendor,'LICENSE'));
   fs.copyFileSync(path.join(root,'node_modules/@astryxdesign/theme-neutral/fonts/figtree.LICENSE.txt'),path.join(vendor,'fonts/figtree-LICENSE.txt'));

@@ -1,19 +1,21 @@
+import teachingModel from '../../study-lab/model.js';
+import {diagramOptions,needsDiagramLayout} from './diagrams.js';
 import {openLabReading} from './llm-lab.js';
-import {KEY,mergeBackup,milestoneCount,searchDocuments} from './state.js';
+import {KEY,createSearch,mergeBackup,milestoneCount} from './state.js';
 import {createProgressStore,FIELD_PREFIX,NOTE_PREFIX} from './progress-store.js';
 import {readingToolbar,mountReader,mountFigureZoom,applyReading,issueURL} from './reader.js';
 import {mountDiagnostics,mountReview} from './review.js';
 import {reviewStats} from './review-model.js';
-import {animations,mountAnimation} from './animations.js';
-import {PLOTS,mountPlot} from './plots.js';
-import {STATISTICS_LABS,mountStatistics} from './statistics.js';
+import {animations,PLOTS,STATISTICS_LABS} from './lab-catalog.js';
 import {REPO,github,notebookLinks,startHTML,downloadsHTML} from './notebooks.js';
+// Preserve the public calculation helpers formerly loaded by a separate script.
+globalThis.RL = teachingModel;
 const $=id=>document.getElementById(id), main=$('main');
 const appleShortcuts=/Mac|iPhone|iPad/.test(navigator.platform);
 $('search-button').querySelector('kbd').textContent=appleShortcuts?'⌘ K':'Ctrl K';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
-let catalog,searchIndex,mermaid,routeVersion=0,cleanups=[],storageOK=true,saveTimer,scrollTimer,lastReadingIdentity='',pendingControlFocus=null;
+let catalog,search,searchRequest,mermaid,routeVersion=0,cleanups=[],storageOK=true,saveTimer,scrollTimer,lastReadingIdentity='',pendingControlFocus=null;
 let storage;try{storage=window.localStorage;}catch{storage=null;}
 const progressStore=createProgressStore(storage);let state=progressStore.state;storageOK=progressStore.ok;
 const cache=new Map();
@@ -47,7 +49,23 @@ function weekBy(n){return catalog.weeks.find(w=>w.number===Number(n));}
 function weekRoute(n,view='guide'){return `#/lesson/${pad(n)}?view=${view}`;}
 function documentTitle(d){const match=d.path.match(/^week-(\d+)-/),w=match?weekBy(match[1]):null;if(w&&d.kind!=='code')return `Week ${pad(w.number)} · ${w.title}${d.kind==='guide'?'':` · ${d.kind==='lecture'?'Full lesson':d.kind==='reading'?'Further reading':'Workbook'}`}`;return d.title.replace(/^STUDY-RL\s*[—–-]?\s*/,'').replace(/^# /,'');}
 function appLink(section,id){const base=location.hash.split('&section=')[0].split('?section=')[0];return base+(base.includes('?')?'&':'?')+'section='+encodeURIComponent(id);}
-async function getDoc(id){if(!cache.has(id)){const r=await fetch(`content/${encodeURIComponent(id)}.json`);if(!r.ok)throw new Error('This lesson could not be loaded. Please retry.');cache.set(id,await r.json());}return cache.get(id);}
+async function fetchJSON(url, message) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(message);
+  return response.json();
+}
+
+function getDoc(id) {
+  if (!cache.has(id)) {
+    const url = `content/${encodeURIComponent(id)}.json`;
+    const request = fetchJSON(url, 'This lesson could not be loaded. Please retry.').catch(error => {
+      cache.delete(id);
+      throw error;
+    });
+    cache.set(id, request);
+  }
+  return cache.get(id);
+}
 const intro=(title,description,eyebrow='Your learning companion')=>`<div class="page-heading"><div><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1><p>${description}</p></div></div>`;
 function sidebar(){
  $('week-nav').innerHTML=catalog.tracks.map((t,i)=>`<details ${i===0?'open':''}><summary><span class="track-no">${pad(i+1)}</span>${esc(t.title)}</summary>${t.weeks.map(n=>{const w=weekBy(n);return `<a class="week-link" href="${weekRoute(n)}" data-week="${pad(n)}"><span class="week-no">${pad(n)}</span><span>${esc(w.title)}</span></a>`}).join('')}</details>`).join('');
@@ -140,20 +158,62 @@ async function lesson(number,params,version){
 }
 async function enhanceArticle(version){
  main.querySelectorAll('pre:not(.mermaid)').forEach(pre=>{const source=pre.querySelector('code')?.textContent||pre.textContent;const b=document.createElement('button');b.className='code-copy';b.textContent='Copy';b.type='button';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(source);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1800);}catch{toast('Select the code and copy it with your keyboard.');}});pre.appendChild(b);});
- cleanups.push(mountFigureZoom($('article')));
- const diagrams=[...main.querySelectorAll('pre.mermaid')];if(!diagrams.length)return;
- try{
-  if(!mermaid){const module=await import('./vendor/mermaid/mermaid.esm.min.mjs');mermaid=module.default;mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',themeVariables:{fontFamily:'system-ui, sans-serif',primaryColor:'#edf4de',primaryTextColor:'#173f33',primaryBorderColor:'#8ba56b',lineColor:'#66854c',secondaryColor:'#f7f9ef',tertiaryColor:'#e5eed4'},flowchart:{htmlLabels:true,useMaxWidth:true}});}
-  if(version!==routeVersion)return;await mermaid.run({nodes:diagrams});if(version===routeVersion)cleanups.push(mountFigureZoom($('article')));
- }catch{if(version===routeVersion)toast('A diagram could not render. Its written explanation is included directly below.');}
+ const article = $('article');
+ cleanups.push(mountFigureZoom(article));
+ const diagrams = [...main.querySelectorAll('pre.mermaid')].filter(needsDiagramLayout);
+ if (!diagrams.length) return;
+ try {
+   if (!mermaid) {
+     const module = await import('./vendor/mermaid/mermaid.esm.min.mjs');
+     mermaid = module.default;
+     mermaid.initialize(diagramOptions);
+   }
+   for (const [index, diagram] of diagrams.entries()) {
+     if (version !== routeVersion) return;
+     // Render separately so a slow or unavailable runtime never removes a
+     // published diagram. Explicit rendering ignores the legacy run marker.
+     const source = diagram.dataset.source || diagram.textContent;
+     const result = await mermaid.render(`reader-diagram-${version}-${index}`, source);
+     if (version !== routeVersion) return;
+     diagram.innerHTML = result.svg;
+     result.bindFunctions?.(diagram);
+   }
+ } catch {
+   if (version === routeVersion) toast('A diagram could not render. Its written explanation is included directly below.');
+ } finally {
+   if (version === routeVersion) cleanups.push(mountFigureZoom(article));
+ }
 }
 const COURIER=[['bandit','1 · Try a route'],['bellman','2 · Send value backward'],['targets','3 · Learn before the ending'],['courier','4 · Teach a tiny game'],['policy','5 · Change the decision rule'],['ope','6 · Reuse old route logs'],['safety','7 · Price and prevent hazards'],['model','8 · Distrust a plan'],['preferences','9 · Reward the right behavior'],['causal','10 · Ask what logs hide']];
-function mountLab(host,id){
- if(STATISTICS_LABS[id]){cleanups.push(mountStatistics(host,id));return;}
- if(PLOTS[id]){cleanups.push(mountPlot(host,id));return;}
- if(id.startsWith('courier-')){const iframe=document.createElement('iframe');iframe.className='lab-iframe';iframe.title=COURIER.find(l=>l[0]===id.slice(8))?.[1]||'Courier learning experiment';iframe.src='assets/interactive/index.html#'+id.slice(8);host.appendChild(iframe);return;}
- if(animations[id]){cleanups.push(mountAnimation(host,id));return;}
- const iframe=document.createElement('iframe');iframe.className='lab-iframe';iframe.title=LABS.find(l=>l.id===id)?.title||'Interactive RL experiment';iframe.src=`assets/study-lab/index.html?experiment=${encodeURIComponent(id)}`;iframe.loading='lazy';host.appendChild(iframe);
+async function mountLab(host, id) {
+  const embedded = LABS.find(lab => lab.id === id);
+  if (id.startsWith('courier-') || embedded) {
+    const iframe = document.createElement('iframe');
+    iframe.className = 'lab-iframe';
+    if (id.startsWith('courier-')) {
+      const key = id.slice(8);
+      iframe.title = COURIER.find(([name]) => name === key)?.[1] || 'Courier learning experiment';
+      iframe.src = 'assets/interactive/index.html#' + key;
+    } else {
+      iframe.title = embedded.title;
+      iframe.src = 'assets/study-lab/index.html?experiment=' + encodeURIComponent(id);
+      iframe.loading = 'lazy';
+    }
+    host.append(iframe);
+    return;
+  }
+
+  const version = routeVersion;
+  try {
+    let mount;
+    if (STATISTICS_LABS[id]) mount = (await import('./statistics.js')).mountStatistics;
+    else if (PLOTS[id]) mount = (await import('./plots.js')).mountPlot;
+    else mount = (await import('./animations.js')).mountAnimation;
+    if (version === routeVersion && host.isConnected) cleanups.push(mount(host, id));
+  } catch {
+    if (version !== routeVersion || !host.isConnected) return;
+    host.textContent = 'The experiment could not load. Reload this page to try again.';
+  }
 }
 function labs(params){
  const groups=[['Understand the evidence',Object.entries(STATISTICS_LABS).map(([id,x])=>({id,title:x.short}))],['Start with a decision',COURIER.map(([id,title])=>({id:'courier-'+id,title}))],['Explore the mathematical shape',Object.entries(PLOTS).map(([id,p])=>({id,title:p.title}))],['Trace one calculation',[...LABS,...Object.entries(animations).map(([id,p])=>({id,title:p.title}))]]];
@@ -243,8 +303,37 @@ main.addEventListener('input',e=>{if(e.target.dataset.note){state.weeks[e.target
 main.addEventListener('click',e=>{if(e.target.closest('[data-print]'))window.print();});
 window.addEventListener('scroll',()=>{if(!state.last||!location.hash.startsWith(state.last.route))return;state.last.y=window.scrollY;clearTimeout(scrollTimer);scrollTimer=setTimeout(save,250);});
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='study-lab-height')return;const height=Number(e.data.height);if(!Number.isFinite(height))return;for(const frame of document.querySelectorAll('iframe'))if(frame.contentWindow===e.source)frame.style.height=Math.max(400,Math.min(10000,height+20))+'px';});
-async function openSearch(){if(!$('search-dialog').open)$('search-dialog').showModal();$('search-input').focus();if(!searchIndex){$('search-results').innerHTML='<p class="search-help">Loading the complete course index…</p>';try{const response=await fetch('search.json');if(!response.ok)throw new Error();searchIndex=await response.json();searchIndex=searchIndex.map(d=>({...d,title:documentTitle(d)}));showSearch();}catch{$('search-results').innerHTML='<p class="search-help">Search could not load. Try reopening it.</p>';}}else showSearch();}
-function showSearch(){if(!searchIndex)return;const query=$('search-input').value.trim(),results=searchDocuments(searchIndex,query);$('search-results').innerHTML=query?results.map(r=>`<a class="search-result" href="${esc(r.route)}"><small>${esc(r.kind)}</small><h3>${esc(r.title)}</h3><p>${esc(r.snippet)}…</p></a>`).join('')||'<p class="search-help">No matches. Try a shorter term, an acronym, or a related concept.</p>':'<p class="search-help">Search across the 26 companions, full lessons, workbook explanations, research and code.</p>';}
+async function openSearch() {
+  if (!$('search-dialog').open) $('search-dialog').showModal();
+  $('search-input').focus();
+  if (search) return showSearch();
+  if (searchRequest) return;
+  const results = $('search-results');
+  results.innerHTML = '<p class="search-help">Loading the complete course index…</p>';
+  try {
+    searchRequest = fetchJSON('search.json', 'Search unavailable');
+    const documents = await searchRequest;
+    search = createSearch(documents.map(doc => ({...doc, title:documentTitle(doc)})));
+    showSearch();
+  } catch {
+    results.innerHTML = '<p class="search-help">Search could not load. Try reopening it.</p>';
+  } finally {
+    searchRequest = null;
+  }
+}
+
+function showSearch() {
+  if (!search) return;
+  const query = $('search-input').value.trim();
+  const results = $('search-results');
+  if (!query) {
+    results.innerHTML = '<p class="search-help">Search across the 26 companions, full lessons, workbook explanations, research and code.</p>';
+    return;
+  }
+  results.innerHTML = search(query).map(r =>
+    `<a class="search-result" href="${esc(r.route)}"><small>${esc(r.kind)}</small><h3>${esc(r.title)}</h3><p>${esc(r.snippet)}…</p></a>`
+  ).join('') || '<p class="search-help">No matches. Try a shorter term, an acronym, or a related concept.</p>';
+}
 $('search-button').addEventListener('click',openSearch);$('search-input').addEventListener('input',showSearch);$('search-results').addEventListener('click',e=>{if(e.target.closest('a'))$('search-dialog').close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('search-dialog').open){e.preventDefault();$('search-dialog').close();return;}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch();}if(e.key==='Escape'&&document.body.classList.contains('menu-open')){closeMenu();$('menu-button').focus();}if(e.key==='Tab'&&document.body.classList.contains('menu-open')){const nodes=[...$('sidebar').querySelectorAll('a,button,summary')].filter(n=>n.getClientRects().length);const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 window.addEventListener('hashchange',render);
@@ -258,4 +347,4 @@ let syncTimer;window.addEventListener('storage',event=>{if(event.key!==KEY&&!eve
  if(location.hash==='#/progress')progress();
  if(Object.keys(state.conflicts).length)toast('A different note version is preserved in Your progress.');
  },60);});
-try{const response=await fetch('catalog.json');if(!response.ok)throw new Error('Course index unavailable.');catalog=await response.json();sidebar();document.body.classList.toggle('focused',state.focus);$('focus-button').setAttribute('aria-pressed',String(state.focus));await render();}catch{main.innerHTML='<div class="error-panel"><h1>The course could not load.</h1><p>Reload this page. For a local copy, open it through the supplied HTTP server rather than file://.</p></div>';}
+try{catalog=await fetchJSON('catalog.json','Course index unavailable.');sidebar();document.body.classList.toggle('focused',state.focus);$('focus-button').setAttribute('aria-pressed',String(state.focus));await render();}catch{main.innerHTML='<div class="error-panel"><h1>The course could not load.</h1><p>Reload this page. For a local copy, open it through the supplied HTTP server rather than file://.</p></div>';}

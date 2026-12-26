@@ -1,11 +1,8 @@
+import {animations} from './lab-catalog.js';
+
+export {animations};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=x=>Number(x.toFixed(4));
-export const animations={
- timeline:{title:'Follow one episode',week:'01',description:'Step through the delivery task. Watch when each reward arrives and which power of the discount applies.'},
- bellman:{title:'Watch values travel backward',week:'02',description:'One synchronous Bellman sweep at a time. Each new value uses the previous sweep’s values.'},
- gae:{title:'Build an advantage backward',week:'08',description:'Turn three fixed TD residuals into GAE. See exactly where the trace parameter changes the contribution.'},
- groups:{title:'Compare the group baselines',week:'20',description:'Change the reward of one completion. Compare inclusive centring, leave-one-out and group standardisation.'}
-};
 export function mountAnimation(host,type){
  let step=0,playing=null,gamma=.9,lambda=.8;const data=animations[type];
  host.innerHTML=`<div class="animation-card"><p class="eyebrow">Step through the mechanism · Week ${data.week}</p><h2>${data.title}</h2><p>${data.description}</p><div class="animation-stage" aria-label="Values at the current step"></div><div class="animation-explanation" aria-live="polite" aria-atomic="true"></div><div class="control-row"><button class="button" data-step>Next step →</button><button class="button secondary" data-play>Play slowly</button><button class="button secondary" data-reset>Reset</button><span data-counter class="tag"></span></div><div class="control-row" data-settings></div><p class="storage-note">Invented teaching fixture. Change one setting, predict the result, then step again.</p></div>`;

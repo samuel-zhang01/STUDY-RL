@@ -25,6 +25,7 @@ function iconDirectory(frames) {
 
 export function buildWorkbookIcons(root, out) {
   const svg = fs.readFileSync(path.join(root, 'src/icon.svg'));
+  fs.writeFileSync(path.join(out, 'icon.svg'), svg);
   const version = createHash('sha256').update(svg).digest('hex').slice(0, 12);
   const raster = size => new Resvg(svg, {fitTo:{mode:'width', value:size}}).render().asPng();
   fs.writeFileSync(path.join(out, 'favicon.ico'), iconDirectory(

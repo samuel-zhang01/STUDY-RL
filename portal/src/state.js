@@ -60,13 +60,37 @@ export function mergeBackup(current,incoming){
  return validateState(result);
 }
 export function milestoneCount(state){return Object.values(state.weeks).reduce((sum,w)=>sum+['explain','calculate','transfer','evaluate'].filter(k=>w[k]).length,0);}
-export function searchDocuments(documents,query){
- const terms=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
- if(!terms.length)return [];
- return documents.map(d=>{
-  const title=d.title.toLowerCase(),body=d.text.toLowerCase();let score=0;
-  for(const term of terms){if(!title.includes(term)&&!body.includes(term))return null;score+=title.includes(term)?12:1;}
-  if(d.kind==='guide')score+=8;if(d.kind==='lecture')score+=4;if(d.kind==='code')score-=2;
-  const at=body.indexOf(terms[0]);return {...d,score,snippet:d.text.slice(Math.max(0,at-75),Math.max(0,at-75)+200)};
- }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,24);
+// Normalize once when the learner first opens search. Keep the source text
+// for snippets, including the original case and mathematical notation.
+export function createSearch(documents) {
+  const index = documents.map(doc => ({
+    doc, title:doc.title.toLowerCase(), body:doc.text.toLowerCase(),
+  }));
+  return function search(query) {
+    const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    if (!terms.length) return [];
+    const matches = [];
+    for (const {doc, title, body} of index) {
+      let score = 0;
+      for (const term of terms) {
+        if (title.includes(term)) score += 12;
+        else if (body.includes(term)) score++;
+        else { score = 0; break; }
+      }
+      if (!score) continue;
+      if (doc.kind === 'guide') score += 8;
+      if (doc.kind === 'lecture') score += 4;
+      if (doc.kind === 'code') score -= 2;
+      matches.push({doc, body, score});
+    }
+    matches.sort((a, b) => b.score - a.score);
+    return matches.slice(0, 24).map(({doc, body, score}) => {
+      const start = Math.max(0, body.indexOf(terms[0]) - 75);
+      return {...doc, score, snippet:doc.text.slice(start, start + 200)};
+    });
+  };
+}
+
+export function searchDocuments(documents, query) {
+  return createSearch(documents)(query);
 }

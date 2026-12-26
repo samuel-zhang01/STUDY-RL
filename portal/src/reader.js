@@ -103,10 +103,43 @@ export function mountReader(doc,{getState,onChange,onBookmark,toast}){
   article.querySelector('.workbook-notice')?.remove();
   const status=article.querySelector('.execution-status');if(status){const receipt=document.createElement('details');receipt.className=status.className+' execution-receipt';const summary=document.createElement('summary');summary.textContent=status.classList.contains('execution-missing')?'Reference outputs unavailable · run the notebook locally':'Recorded reference output · check your own implementation independently';const body=document.createElement('div');while(status.firstChild)body.append(status.firstChild);receipt.append(summary,body);status.replaceWith(receipt);}
  }
- const scrollFocus=()=>{
-  for(const {equation,block,hint} of equations){const overflow=equation.scrollWidth>equation.clientWidth+1;block.dataset.overflow=String(overflow);hint.hidden=!overflow;if(overflow){equation.tabIndex=0;equation.setAttribute('role','region');equation.setAttribute('aria-label','Equation '+equation.dataset.equationNumber+'; scroll horizontally with arrow keys or swipe');equation.setAttribute('aria-describedby',hint.id);}else{equation.removeAttribute('tabindex');equation.removeAttribute('role');equation.removeAttribute('aria-label');equation.removeAttribute('aria-describedby');}}
-  for(const equation of article.querySelectorAll('.math.inline')){if(equation.scrollWidth>equation.clientWidth+1){equation.tabIndex=0;equation.setAttribute('role','region');equation.setAttribute('aria-label','Mathematical expression; scroll horizontally to read');equation.title='Scroll horizontally to read the full expression';equation.dataset.overflow='true';}else{equation.removeAttribute('tabindex');equation.removeAttribute('role');equation.removeAttribute('aria-label');equation.removeAttribute('title');delete equation.dataset.overflow;}}
- };
+ for (const equation of article.querySelectorAll('.math.inline')) equations.push({equation});
+ function scrollFocus() {
+   // Measure the whole article before changing any styles. Each hint can
+   // change the line wrapping and otherwise force layout for the next read.
+   const overflows = equations.map(({equation}) => equation.scrollWidth > equation.clientWidth + 1);
+   equations.forEach((item, index) => {
+     const overflow = overflows[index];
+     if (item.overflow === overflow) return;
+     item.overflow = overflow;
+     const {equation, block, hint} = item;
+     if (block) {
+       block.dataset.overflow = String(overflow);
+       hint.hidden = !overflow;
+     }
+     if (!overflow) {
+       equation.removeAttribute('tabindex');
+       equation.removeAttribute('role');
+       equation.removeAttribute('aria-label');
+       if (block) equation.removeAttribute('aria-describedby');
+       else {
+         equation.removeAttribute('title');
+         delete equation.dataset.overflow;
+       }
+       return;
+     }
+     equation.tabIndex = 0;
+     equation.setAttribute('role', 'region');
+     if (block) {
+       equation.setAttribute('aria-label', 'Equation ' + equation.dataset.equationNumber + '; scroll horizontally with arrow keys or swipe');
+       equation.setAttribute('aria-describedby', hint.id);
+     } else {
+       equation.setAttribute('aria-label', 'Mathematical expression; scroll horizontally to read');
+       equation.title = 'Scroll horizontally to read the full expression';
+       equation.dataset.overflow = 'true';
+     }
+   });
+ }
  const removeNav=mountSectionNav(doc,article);
  // Showing a horizontal-scroll hint can itself change the article's height.
  // Apply that layout change outside WebKit's resize notification cycle.
@@ -137,9 +170,18 @@ export function mountFigureZoom(article){
   modal.append(bar,canvas);modal.addEventListener('close',()=>{if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);modal.remove();modal=null;opener?.focus();},{once:true});document.body.append(modal);modal.showModal();close.focus();
  }
  for(const target of article.querySelectorAll('img,.mermaid svg')){
-  if(target.dataset.zoomReady)continue;target.dataset.zoomReady='true';const wrapper=target.closest('.mermaid')||target;
+  const wrapper = target.closest('.mermaid') || target;
+  if (wrapper.dataset.zoomReady) continue;
+  wrapper.dataset.zoomReady = 'true';
   const title=target.closest('figure')?.querySelector('figcaption')?.textContent||target.getAttribute('alt')||target.querySelector('title')?.textContent||'Lesson diagram';
-  const button=document.createElement('button');button.type='button';button.className='figure-zoom button secondary small';button.textContent='Enlarge diagram ↗';button.setAttribute('aria-label','Enlarge '+title);button.addEventListener('click',()=>open(target,title,button));wrapper.after(button);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'figure-zoom button secondary small';
+  button.textContent = 'Enlarge diagram ↗';
+  button.setAttribute('aria-label', 'Enlarge ' + title);
+  // A font fallback may replace the SVG while leaving the zoom control in place.
+  button.addEventListener('click', () => open(wrapper.querySelector('svg') || target, title, button));
+  wrapper.after(button);
  }
  return()=>{if(modal)modal.close();};
 }

@@ -1,12 +1,8 @@
+import {PLOTS} from './lab-catalog.js';
 import {banditRun, GRID, gridRun, gridBackup, gridActions, isTerminal, ppoPoint, makeBanditLog, importanceEstimate} from './plot-model.js';
 
+export {PLOTS};
 const REPOSITORY = 'https://github.com/samuel-zhang01/STUDY-RL';
-export const PLOTS = {
-  bandits: {title:'The cost of learning', week:'01', folder:'week-01-mdps-bandits', description:'Compare exploration and greedy learning on the same seeded bandit. Follow reward estimates and cumulative expected opportunity cost.', question:'Can a good early guess become a bad habit?', kind:'Exploration'},
-  gridworld: {title:'Watch the future travel', week:'02', folder:'week-02-bellman-dp', description:'A value-iteration heatmap. Step through synchronous backups and inspect every action behind a state’s next value.', question:'How many sweeps until a distant reward can affect this state?', kind:'Dynamic programming'},
-  'ppo-geometry': {title:'Where PPO stops rewarding change', week:'09', folder:'week-09-ppo', description:'Move along the surrogate objective and its slope. Flip the advantage sign to see which side becomes flat.', question:'Does going outside the clip interval always remove the gradient?', kind:'Policy optimisation'},
-  'importance-weights': {title:'When a few samples carry everything', week:'11', folder:'week-11-contextual-bandits-ope', description:'See importance weights, effective sample size and target-policy estimates change together on a reproducible log.', question:'Does having 200 logged decisions mean 200 useful observations?', kind:'Off-policy evaluation'}
-};
 const colors = {green:'#1c6454', amber:'#a35b23', blue:'#356a9a', violet:'#79518a', light:'#e6eddd', ink:'#193c36', muted:'#5b6e67'};
 const f = (n, digits = 3) => n === null || !Number.isFinite(n) ? 'undefined' : Number(n.toFixed(digits)).toLocaleString('en-GB', {maximumFractionDigits:digits});
 const escape = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -41,6 +41,12 @@ make portal
 make portal-serve    # http://127.0.0.1:8767
 ```
 
+For publication, install Chromium once with `cd portal && npx playwright install chromium`
+after the normal install. Run `make portal-release` from the repository root.
+This also renders the course diagrams offline at build time. The standard local
+build uses the same Mermaid settings in the browser. The release keeps a local
+copy of Mermaid for devices whose fonts would otherwise clip a diagram label.
+
 Edit canonical content in `docs/`, the weekly folders, `research/` and `llm-lab/`.
 `portal/scripts/prepare_content.py` snapshots these explicit roots, converts
 lectures and figures, and builds the weekly ZIPs. It does not traverse the parent
@@ -61,6 +67,26 @@ node tests/reader-browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /pa
 node tests/learning-browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /path/to/@axe-core/playwright
 node tests/statistics-browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /path/to/@axe-core/playwright
 ```
+
+To check a release with current notebook receipts and a prepared snapshot,
+run these commands in `portal/` with the local server running on port 8767.
+
+```bash
+npm run build -- --prerender
+npm run verify
+npm test
+npm run test:performance
+npm run benchmark -- http://127.0.0.1:8767/
+```
+
+The benchmark runs five cold Chromium sessions per route at a 390 × 844 viewport
+with 4× CPU slowdown, 70 ms latency and 10 Mbps downstream. Pass a second URL to
+alternate between builds. Use the same compression settings on both servers.
+The reported time covers navigation through two animation frames after the
+route's heading, equation, diagram or plot appears. Response sizes exclude HTTP
+headers. First search includes fetching and indexing the course through the
+first visible result. Subsequent queries measure synchronous input handling.
+These measurements describe the test machine and network profile.
 
 The browser suite uses an isolated context in a dedicated test browser and a
 local portal server on port 8767. It checks lesson conversion, navigation,

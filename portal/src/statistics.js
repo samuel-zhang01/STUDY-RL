@@ -1,9 +1,7 @@
+import {STATISTICS_LABS} from './lab-catalog.js';
 import {samplingExperiment,pairedExperiment,clusteredBootstrap} from './statistics-model.js';
-export const STATISTICS_LABS={
- 'sampling-distribution':{title:'How uncertain is an average?',short:'SD, SE & confidence intervals',description:'Repeat an entire experiment. Watch noisy observations become a sampling distribution of means.',question:'If the sample size becomes four times larger, what happens to the spread of individual returns and to the uncertainty of their average?',kind:'Sampling & estimation',week:1,firstStep:'Vary the sample size',cell:38},
- 'paired-comparisons':{title:'Compare the change, seed by seed',short:'Paired algorithm comparisons',description:'Separate an algorithm’s improvement from the difficulty shared by a matched evaluation setting.',question:'If two algorithms share the same difficult evaluation conditions, why can their difference be much more stable than either return?',kind:'Experimental comparisons',week:24,firstStep:'Compare matched pairs',cell:30},
- 'clustered-bootstrap':{title:'What counts as one observation?',short:'Dependence & the bootstrap',description:'Resample independent groups, and see what happens when repeated rows are treated as independent evidence.',question:'Does recording eight episodes from one trained policy give eight independent training runs?',kind:'Dependence & resampling',week:25,firstStep:'Vary within-group correlation',cell:36}
-};
+
+export {STATISTICS_LABS};
 const f=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('en-GB',{maximumFractionDigits:d}):'undefined';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const table=(caption,headings,rows)=>`<div class="plot-table-wrap" role="region" tabindex="0" aria-label="${escape(caption)}"><table><caption>${caption}</caption><thead><tr>${headings.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<${i?'td':'th scope="row"'}>${v}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</tbody></table></div>`;

@@ -87,7 +87,7 @@ portal-content:
 	$(PY) portal/scripts/prepare_content.py
 
 portal: portal-content
-	cd portal && npm ci --ignore-scripts --no-audit --no-fund && npm run build && npm test
+	cd portal && npm ci --ignore-scripts --no-audit --no-fund && npm run build -- $(PORTAL_BUILD_FLAGS) && npm test
 
 portal-serve:
 	$(PY) -m http.server 8767 --bind 127.0.0.1 --directory portal/dist
@@ -97,7 +97,7 @@ portal-verify:
 
 # Keep execution, preparation, build and verification sequential even with -j.
 portal-release: reference-notebooks
-	$(MAKE) portal PY=$(PY)
+	$(MAKE) portal PY=$(PY) PORTAL_BUILD_FLAGS=--prerender
 	$(MAKE) portal-verify PY=$(PY)
 
 study-check:
