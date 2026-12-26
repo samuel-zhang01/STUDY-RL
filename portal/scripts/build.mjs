@@ -160,7 +160,6 @@ async function render(doc, renderDiagram){
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(path.join(OUT,'content'),{recursive:true});
 fs.cpSync(path.join(ROOT,'generated/assets'),path.join(OUT,'assets'),{recursive:true});
 await buildBrowserAssets(ROOT, OUT);
-await buildWorkbookShell(ROOT, OUT);
 const index=[];
 async function writeDocuments(renderDiagram) {
   for (const doc of byPath.values()) {
@@ -177,7 +176,14 @@ const titles=[...byPath.get('docs/STUDY_GUIDE.md').body.matchAll(/^\| (\d\d) \| 
 const trackNames=['Foundations','Deep value learning','Policy optimisation','Decisions from logged data','Multi-agent learning','Offline RL','World models','Exploration & adaptation','Language-model RL','Safety & constraints','Applied audit','Causal biology'];
 const trackWeeks=[[1,2,3,4],[5,6],[7,8,9,10],[11,12],[13],[14,15],[16],[17],[18,19,20,21],[22,23,24],[25],[26]];
 const weeks=titles.map(w=>{const doc=byPath.get(w.path),prefix=w.path.split('/')[0];const recall=doc.body.match(/^\*\*Recall first:\*\*(.*)$/m)?.[1]||'';return {...w,track:trackWeeks.findIndex(t=>t.includes(w.number)),prerequisites:[...recall.matchAll(/\[Week (\d+)\]/g)].map(m=>Number(m[1])),views:Object.fromEntries(['guide','lecture','workbook','reading'].map(kind=>[kind,index.find(d=>d.path.startsWith(prefix+'/')&&d.kind===kind)?.id])),project:index.filter(d=>d.path.startsWith(prefix+'/project/')).map(d=>({id:d.id,name:d.path.split('/').pop(),route:d.route})),pdf:prefix+'/notes.pdf',notebook:prefix+'/workbook.ipynb'};});
-fs.writeFileSync(path.join(OUT,'catalog.json'),JSON.stringify({weeks,tracks:trackNames.map((title,i)=>({title,weeks:trackWeeks[i]})),documents:index.map(({text,...x})=>x),assets:snapshot.assets}));
+const catalog = JSON.stringify({
+  weeks,
+  tracks:trackNames.map((title, i) => ({title, weeks:trackWeeks[i]})),
+  documents:index.map(({text, ...metadata}) => metadata),
+  assets:snapshot.assets,
+});
+fs.writeFileSync(path.join(OUT, 'catalog.json'), catalog);
+await buildWorkbookShell(ROOT, OUT, catalog);
 fs.writeFileSync(path.join(OUT,'search.json'),JSON.stringify(index.map(({id,title,route,path,kind,text})=>({id,title,route,path,kind,text}))));
 fs.writeFileSync(path.join(OUT,'validation.json'),JSON.stringify({documents:index.length,lessons:weeks.length,mathErrors,unresolved},null,2));
 

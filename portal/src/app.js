@@ -347,4 +347,14 @@ let syncTimer;window.addEventListener('storage',event=>{if(event.key!==KEY&&!eve
  if(location.hash==='#/progress')progress();
  if(Object.keys(state.conflicts).length)toast('A different note version is preserved in Your progress.');
  },60);});
-try{catalog=await fetchJSON('catalog.json','Course index unavailable.');sidebar();document.body.classList.toggle('focused',state.focus);$('focus-button').setAttribute('aria-pressed',String(state.focus));await render();}catch{main.innerHTML='<div class="error-panel"><h1>The course could not load.</h1><p>Reload this page. For a local copy, open it through the supplied HTTP server rather than file://.</p></div>';}
+try {
+  // Older HTML already in transit may still need the standalone catalog.
+  const embedded = $('course-catalog');
+  catalog = embedded ? JSON.parse(embedded.textContent) : await fetchJSON('catalog.json', 'Course index unavailable.');
+  sidebar();
+  document.body.classList.toggle('focused', state.focus);
+  $('focus-button').setAttribute('aria-pressed', String(state.focus));
+  await render();
+} catch {
+  main.innerHTML='<div class="error-panel"><h1>The course could not load.</h1><p>Reload this page. For a local copy, open it through the supplied HTTP server rather than file://.</p></div>';
+}

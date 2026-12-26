@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 
 // Render navigation and the teaching figure at publication time. The browser
 // gets semantic HTML and local CSS without downloading or hydrating React.
-export async function buildWorkbookShell(root, out) {
+export async function buildWorkbookShell(root, out, catalog) {
   const stage = path.join(root, 'node_modules/.cache/study-rl-shell');
   fs.rmSync(stage, {recursive:true, force:true});
   await build({
@@ -36,10 +36,11 @@ export async function buildWorkbookShell(root, out) {
   const slots = {
     ...shellMarkup(group),
     ...buildWorkbookIcons(root, out),
-    catalog:'<link rel="preload" href="catalog.json" as="fetch" crossorigin>',
+    // Prevent course text from closing the non-executable JSON script.
+    catalog:catalog.replaceAll('<', '\\u003c'),
   };
   for (const [key, markup] of Object.entries(slots)) {
-    html = html.replaceAll('<!--workbook:'+key+'-->', markup);
+    html = html.replaceAll('<!--workbook:'+key+'-->', () => markup);
   }
   // Keep the original cascade with the HTML, including during rollback.
   // Old HTML already in transit can still request the individual stylesheets.

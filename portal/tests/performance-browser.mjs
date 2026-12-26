@@ -43,10 +43,9 @@ async function holdRequests(page, pattern) {
 
 test('a cold study desk uses a small request budget without starting experiments or search', async t => {
   const page = await open(t, 'home');
-  assert.equal(await page.locator('link[rel="preload"][as="fetch"][href="catalog.json"][crossorigin]').count(), 1);
   const resources = await page.evaluate(() => [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
     .map(entry => ({path:new URL(entry.name).pathname, bytes:entry.decodedBodySize})));
-  assert.equal(resources.filter(r => r.path.endsWith('/catalog.json')).length, 1);
+  assert.equal(resources.filter(r => r.path.endsWith('/catalog.json')).length, 0);
   assert.ok(resources.length <= 10, 'Home requested ' + resources.length + ' resources');
   assert.ok(resources.reduce((total, r) => total + r.bytes, 0) < 680_000);
   assert.ok(!resources.some(r => /search\.json|\/assets\/study-lab|mermaid|echarts|\/plots\.js/.test(r.path)));

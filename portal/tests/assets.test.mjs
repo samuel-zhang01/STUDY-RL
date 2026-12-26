@@ -3,8 +3,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import {gzipSync} from 'node:zlib';
+import {parseHTML} from 'linkedom';
 
 const vendor = path.resolve(import.meta.dirname, '../dist/vendor');
+
+test('the page embeds the same catalog that older tabs can fetch separately', () => {
+  const read = name => fs.readFileSync(path.join(vendor, '..', name), 'utf8');
+  const {document} = parseHTML(read('index.html'));
+  const catalog = document.querySelector('script#course-catalog[type="application/json"]');
+  assert.ok(catalog);
+  assert.ok(!catalog.textContent.includes('<'));
+  assert.deepEqual(JSON.parse(catalog.textContent), JSON.parse(read('catalog.json')));
+});
 
 test('the release ships one local Mermaid runtime and styles, fonts and licences for the reader', () => {
   for (const name of ['mermaid/mermaid.esm.min.mjs', 'katex/katex.min.css', 'katex/fonts/KaTeX_Main-Regular.woff2',
