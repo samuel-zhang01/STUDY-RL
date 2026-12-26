@@ -93,8 +93,7 @@ def cleanup(docker, owned, labels):
         raise RuntimeError('Owned cleanup uncertain: '+','.join(errors))
 
 
-def dependency_inputs():
-    directory = ROOT/'interactive' if REPOSITORY.endswith('/STUDY-RL') else ROOT
+def dependency_inputs(directory):
     package = json.loads((directory/'package.json').read_text())
     lock = json.loads((directory/'package-lock.json').read_text())
     if lock.get('lockfileVersion') != 3 or lock.get('name') != package.get('name'):
@@ -228,8 +227,6 @@ def verify_container(docker, name, image, source):
     values = [json.loads(line) for line in docker.call(['container', 'inspect', '--format',
               '\n'.join('{{json '+f+'}}' for f in fields), name]).stdout.splitlines()]
     tmpfs = {'/tmp': 'rw,nosuid,nodev,noexec,size=2g,mode=1777'}
-    if REPOSITORY.endswith('/Italian-Learning-Portal'):
-        tmpfs['/opt/ci-node/node_modules/.vite-temp'] = 'rw,nosuid,nodev,noexec,size=64m,mode=1777'
     if not (len(values) == 16 and values[1] == image and values[2] == '10001:10001'
             and values[3] == 'none' and values[4] is True and values[5] == ['ALL']
             and values[6] == ['no-new-privileges:true'] and values[7] == 4*1024**3
@@ -281,7 +278,13 @@ def main():
     def stop(signum, frame): raise SystemExit(128+signum)
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP): signal.signal(sig, stop)
     try:
-        dependency_inputs()
+        dependency_inputs(ROOT/'interactive')
+        inputs = CONTEXT_FILES.copy()
+        target_stage = 'checks'
+        if mode == 'browser':
+            dependency_inputs(ROOT/'portal')
+            inputs.update({f'portal/{name}': f'portal/{name}' for name in ('package.json', 'package-lock.json')})
+            target_stage = 'portal'
         docker_root = Path(docker.call(['info', '--format', '{{.DockerRootDir}}']).stdout.strip())
         if not docker_root.is_absolute() or shutil.disk_usage(docker_root).free < 20*1024**3:
             raise RuntimeError('Actual Docker-storage free-space gate refused')
@@ -296,14 +299,14 @@ def main():
         if mode == 'history':
             export_history(source, revision)
         context = temporary/'context'; context.mkdir(mode=0o700)
-        for relative, destination in CONTEXT_FILES.items():
+        for relative, destination in inputs.items():
             original = ROOT/relative
             if original.is_symlink() or not original.is_file(): raise RuntimeError('Regular dependency source required')
             target = context/destination; target.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
             shutil.copyfile(original, target); target.chmod(0o644)
         if docker.inspect('image', image) is not None: raise RuntimeError('Fresh image tag already exists')
         owned.append(('image', image))
-        args = ['build', '--platform', 'linux/amd64', '--pull=false', '--tag', image]
+        args = ['build', '--platform', 'linux/amd64', '--pull=false', '--target', target_stage, '--tag', image]
         for key, value in labels.items(): args += ['--label', key+'='+value]
         build_started = True
         try:
@@ -323,17 +326,13 @@ def main():
                 '--user', '10001:10001', '--workdir', '/tmp',
                 '--mount', 'type=bind,source='+str(source)+',target=/input,readonly',
                 '--tmpfs', '/tmp:rw,nosuid,nodev,noexec,size=2g,mode=1777']
-        if REPOSITORY.endswith('/Italian-Learning-Portal'):
-            args += ['--tmpfs', '/opt/ci-node/node_modules/.vite-temp:rw,nosuid,nodev,noexec,size=64m,mode=1777']
         for key, value in labels.items(): args += ['--label', key+'='+value]
         for value in ['HOME=/tmp/home', 'CI=true', 'LANG=C.UTF-8', 'PYTHONDONTWRITEBYTECODE=1',
                       'HF_HUB_OFFLINE=1', 'TRANSFORMERS_OFFLINE=1', 'HF_DATASETS_OFFLINE=1',
                       'HF_HUB_DISABLE_TELEMETRY=1', 'MPLBACKEND=Agg', 'MPLCONFIGDIR=/tmp/matplotlib',
                       'XDG_CACHE_HOME=/tmp/cache', 'OMP_NUM_THREADS=1', 'MKL_NUM_THREADS=1',
                       'OPENBLAS_NUM_THREADS=1', 'GIT_CONFIG_NOSYSTEM=1', 'GIT_CONFIG_GLOBAL=/dev/null',
-                      'GIT_CONFIG_COUNT=1', 'GIT_CONFIG_KEY_0=core.hooksPath', 'GIT_CONFIG_VALUE_0=/dev/null',
-                      'NEXT_TELEMETRY_DISABLED=1', 'WRANGLER_SEND_METRICS=false',
-                      'PARLIAMO_ENABLE_PAID_AI=false']:
+                      'GIT_CONFIG_COUNT=1', 'GIT_CONFIG_KEY_0=core.hooksPath', 'GIT_CONFIG_VALUE_0=/dev/null']:
             args += ['--env', value]
         create_started = True
         docker.call(args+[obj['id'], 'python3', '-B', '/input/ci/checks.py', mode, revision], timeout=45)

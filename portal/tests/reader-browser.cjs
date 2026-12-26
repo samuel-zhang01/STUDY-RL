@@ -1,9 +1,9 @@
 // Reader journeys use a fresh context; no existing learner storage is read.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {chromium}=require(process.argv[2]||'playwright-core');
+const openBrowser = require('./open-browser.cjs');
 const base=process.env.PORTAL_TEST_URL||'http://127.0.0.1:18767/',out=process.env.PORTAL_QA_DIR||'/tmp/studyrl-reader-qa';
 (async()=>{
- fs.mkdirSync(out,{recursive:true});const browser=await chromium.connectOverCDP(process.argv[3]||'http://127.0.0.1:9234');
+ fs.mkdirSync(out,{recursive:true});const browser=await openBrowser();
  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
  const page=await context.newPage(),checks=[],measurements=[],errors=[],failed=[],accessibility=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failed.push({status:r.status(),url:r.url()});});

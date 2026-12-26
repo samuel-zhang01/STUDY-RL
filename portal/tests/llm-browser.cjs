@@ -1,9 +1,9 @@
 // Run with the same dedicated browser and local server as reader-browser.cjs.
 const assert = require('node:assert/strict');
-const {chromium} = require(process.argv[2] || 'playwright-core');
+const openBrowser = require('./open-browser.cjs');
 const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8767/';
 (async () => {
-  const browser = await chromium.connectOverCDP(process.argv[3] || 'http://127.0.0.1:9223');
+  const browser = await openBrowser();
   const context = await browser.newContext({viewport:{width:360,height:800}, hasTouch:true,
     permissions:['clipboard-read','clipboard-write']});
   const page = await context.newPage();

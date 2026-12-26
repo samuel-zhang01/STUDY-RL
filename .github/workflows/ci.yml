@@ -96,7 +96,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Run original browser checks offline
+      - name: Check the interactive lab and complete portal release offline
         run: python3 -I -B ci/run_checks.py browser
       - name: Reconcile only this run and attempt
         if: always()

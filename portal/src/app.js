@@ -1,24 +1,27 @@
 import teachingModel from '../../study-lab/model.js';
+import {createDocumentReader} from './document-cache.js';
+import {esc, intro, pad} from './view.js';
+import {documentTitle, mountLibrary} from './library.js';
 import {diagramOptions,needsDiagramLayout} from './diagrams.js';
 import {openLabReading} from './llm-lab.js';
 import {KEY,createSearch,mergeBackup,milestoneCount} from './state.js';
 import {createProgressStore,FIELD_PREFIX,NOTE_PREFIX} from './progress-store.js';
-import {readingToolbar,mountReader,mountFigureZoom,applyReading,issueURL} from './reader.js';
+import {sectionRoute,readingToolbar,mountReader,mountFigureZoom,applyReading,issueURL} from './reader.js';
 import {mountDiagnostics,mountReview} from './review.js';
 import {reviewStats} from './review-model.js';
 import {animations,PLOTS,STATISTICS_LABS} from './lab-catalog.js';
-import {REPO,github,notebookLinks,startHTML,downloadsHTML} from './notebooks.js';
+import {github,notebookBridge,startHTML,mountDownloads} from './notebooks.js';
 // Preserve the public calculation helpers formerly loaded by a separate script.
 globalThis.RL = teachingModel;
 const $=id=>document.getElementById(id), main=$('main');
 const appleShortcuts=/Mac|iPhone|iPad/.test(navigator.platform);
 $('search-button').querySelector('kbd').textContent=appleShortcuts?'⌘ K':'Ctrl K';
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad=n=>String(n).padStart(2,'0');
 let catalog,search,searchRequest,mermaid,routeVersion=0,cleanups=[],storageOK=true,saveTimer,scrollTimer,lastReadingIdentity='',pendingControlFocus=null;
 let storage;try{storage=window.localStorage;}catch{storage=null;}
 const progressStore=createProgressStore(storage);let state=progressStore.state;storageOK=progressStore.ok;
-const cache=new Map();
+const getDoc = createDocumentReader(id =>
+  fetchJSON('content/' + encodeURIComponent(id) + '.json', 'This lesson could not be loaded. Please retry.')
+);
 function savedStatus(pending=false){
  const indicator=$('save-indicator');if(!indicator)return;
  indicator.dataset.status=!storageOK?'error':pending?'pending':'saved';
@@ -47,26 +50,12 @@ function revision(){main.innerHTML='<div id="review-host"></div>';cleanups.push(
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,3500);}
 function weekBy(n){return catalog.weeks.find(w=>w.number===Number(n));}
 function weekRoute(n,view='guide'){return `#/lesson/${pad(n)}?view=${view}`;}
-function documentTitle(d){const match=d.path.match(/^week-(\d+)-/),w=match?weekBy(match[1]):null;if(w&&d.kind!=='code')return `Week ${pad(w.number)} · ${w.title}${d.kind==='guide'?'':` · ${d.kind==='lecture'?'Full lesson':d.kind==='reading'?'Further reading':'Workbook'}`}`;return d.title.replace(/^STUDY-RL\s*[—–-]?\s*/,'').replace(/^# /,'');}
-function appLink(section,id){const base=location.hash.split('&section=')[0].split('?section=')[0];return base+(base.includes('?')?'&':'?')+'section='+encodeURIComponent(id);}
 async function fetchJSON(url, message) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(message);
   return response.json();
 }
 
-function getDoc(id) {
-  if (!cache.has(id)) {
-    const url = `content/${encodeURIComponent(id)}.json`;
-    const request = fetchJSON(url, 'This lesson could not be loaded. Please retry.').catch(error => {
-      cache.delete(id);
-      throw error;
-    });
-    cache.set(id, request);
-  }
-  return cache.get(id);
-}
-const intro=(title,description,eyebrow='Your learning companion')=>`<div class="page-heading"><div><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1><p>${description}</p></div></div>`;
 function sidebar(){
  $('week-nav').innerHTML=catalog.tracks.map((t,i)=>`<details ${i===0?'open':''}><summary><span class="track-no">${pad(i+1)}</span>${esc(t.title)}</summary>${t.weeks.map(n=>{const w=weekBy(n);return `<a class="week-link" href="${weekRoute(n)}" data-week="${pad(n)}"><span class="week-no">${pad(n)}</span><span>${esc(w.title)}</span></a>`}).join('')}</details>`).join('');
 }
@@ -107,7 +96,7 @@ function curriculum(params){
  main.innerHTML=intro('Course map','Follow the sequence, or choose a route that matches your question. Each week has a companion, a full lesson, exercises, reading and inspectable project code.','26 weeks · 12 tracks')+`<div class="filter-row"><a href="#/curriculum" class="filter-chip" aria-current="${selected===null}">All tracks</a><a href="#/routes" class="filter-chip">Help me choose a route ↗</a><a href="#/read/learning-path?section=one-delivery-decision-across-the-course" class="filter-chip">Follow one delivery decision across the course →</a></div>`+catalog.tracks.map((t,i)=>selected!==null&&selected!==i?'':`<section class="curriculum-track"><p class="eyebrow">Track ${pad(i+1)}</p><h2>${t.title}</h2>${t.weeks.map(n=>{const w=weekBy(n),row=state.weeks[pad(n)]||{},count=['explain','calculate','transfer','evaluate'].filter(k=>row[k]).length;return `<a class="lesson-row" href="${weekRoute(n)}"><span class="number">${pad(n)}</span><div><h3>${esc(w.title)}</h3><p>${esc(w.question)}</p></div><span class="row-state">${count}/4 <span aria-hidden="true">→</span></span></a>`}).join('')}</section>`).join('');
 }
 function resourceTools(doc){return `<div class="reader-tools"><a href="${esc(github(doc.path))}" target="_blank" rel="noopener">This reading on GitHub ↗</a><a href="${esc(issueURL(doc,doc.route))}" target="_blank" rel="noopener">Report a teaching error ↗</a><a href="#/read/glossary">Notation & glossary ↗</a><a href="#/labs">Experiment studio ↗</a>${doc.pdf?`<a href="#/asset/${encodeURIComponent(doc.pdf)}">Open typeset PDF ↗</a>`:''}${doc.download?`<a href="assets/${esc(doc.download)}" download>Download ${doc.kind==='workbook'?'notebook':'source'} ↓</a>`:''}<button class="button secondary small" data-print>Print this reading</button></div>`;}
-function readingHTML(doc){return `<div class="reader-controls"><details class="mobile-toc"><summary>On this page <span>${doc.toc.length} sections</span></summary><nav aria-label="Reading sections">${doc.toc.map(h=>`<a href="${esc(appLink('',h.id))}">${esc(h.title)}</a>`).join('')}</nav>${resourceTools(doc)}</details>${readingToolbar()}</div><div class="reader-grid"><article class="article ${doc.kind==='workbook'?'notebook-article':''}" id="article">${doc.html}</article><aside class="reader-aside"><h2>On this page</h2><nav class="toc" aria-label="Table of contents">${doc.toc.map(h=>`<a class="level-${h.level}" href="${esc(appLink('',h.id))}">${esc(h.title)}</a>`).join('')}</nav>${resourceTools(doc)}</aside></div>`;}
+function readingHTML(doc){return `<div class="reader-controls"><details class="mobile-toc"><summary>On this page <span>${doc.toc.length} sections</span></summary><nav aria-label="Reading sections">${doc.toc.map(h=>`<a href="${esc(sectionRoute(location.hash,h.id))}">${esc(h.title)}</a>`).join('')}</nav>${resourceTools(doc)}</details>${readingToolbar()}</div><div class="reader-grid"><article class="article ${doc.kind==='workbook'?'notebook-article':''}" id="article">${doc.html}</article><aside class="reader-aside"><h2>On this page</h2><nav class="toc" aria-label="Table of contents">${doc.toc.map(h=>`<a class="level-${h.level}" href="${esc(sectionRoute(location.hash,h.id))}">${esc(h.title)}</a>`).join('')}</nav>${resourceTools(doc)}</aside></div>`;}
 const weeklyLabs={1:'bandits',2:'gridworld',3:'return',4:'td',5:'td',6:'paired-comparisons',7:'return',8:'gae',9:'ppo-geometry',10:'paired-comparisons',11:'importance-weights',12:'support',13:'paired-comparisons',14:'support',15:'clustered-bootstrap',16:'bellman',17:'sampling-distribution',18:'ppo',19:'paired-comparisons',20:'groups',21:'clustered-bootstrap',22:'sampling-distribution',23:'clustered-bootstrap',24:'paired-comparisons',25:'paired-comparisons',26:'clustered-bootstrap'};
 function statistics(){
  const docs=catalog.documents.filter(d=>d.path.startsWith('docs/statistics/')&&!d.path.endsWith('/README.md'));
@@ -140,8 +129,6 @@ function labResource(n){
  return `<a href="#/read/llm-lab-${target}">LLM lab · ${label} →</a>`;
 }
 function lessonResources(w){return `<details class="lesson-meta-panel"><summary aria-label="Resources and prerequisites">Resources</summary><div class="lesson-meta">${w.prerequisites.length?w.prerequisites.map(n=>`<a href="${weekRoute(n)}">Recall week ${pad(n)}</a>`).join(''):'<a href="#/routes">Check the prerequisites</a>'}<a href="#/read/learning-path?section=one-delivery-decision-across-the-course">Trace the delivery example across weeks</a>${labResource(w.number)}<a href="#/asset/${encodeURIComponent(w.pdf)}">Lecture PDF ↗</a><a href="#/downloads?week=${w.number}">Notebook & weekly bundle ↓</a></div></details>`;}
-function notebookBridge(w){const folder=w.notebook.split('/')[0];return `<section class="notebook-bridge" aria-label="Local Jupyter workflow"><div><strong>Read here. Run in local Jupyter.</strong><p>Read these cells here; edit and run them in Jupyter on your computer. The bundle includes the project files and shared helpers.</p></div><a class="button" href="assets/bundles/week-${pad(w.number)}.zip" download>Download week ${pad(w.number)} bundle ↓</a><details class="notebook-options"><summary>Setup & other downloads</summary><p>Extract the bundle, open the notebook in Jupyter, and run setup cells in order. Attempt each exercise before comparing with the supplied reference.</p><div class="download-actions"><a href="#/downloads?week=${w.number}">Installation & workbook instructions →</a><a href="assets/${w.notebook}" download>Notebook only (.ipynb) ↓</a><a href="${github(w.notebook)}" target="_blank" rel="noopener">Preview notebook on GitHub ↗</a><a href="${github(folder,true)}" target="_blank" rel="noopener">Project & exercises on GitHub ↗</a></div></details></section>`;}
-
 function milestones(w){const row=state.weeks[pad(w.number)]||{};return `<section class="milestone-card" id="weekly-progress"><h2>Make the understanding yours.</h2><p>Check a milestone when you have evidence. Reading a solution and implementing it independently are different achievements.</p><div class="milestones">${['explain','calculate','transfer','evaluate'].map(k=>`<label><input type="checkbox" data-milestone="${k}" data-number="${pad(w.number)}" ${row[k]?'checked':''}> ${k[0].toUpperCase()+k.slice(1)}</label>`).join('')}</div><label for="week-note" class="note-label">Your prediction, your mistake, your next question</label><textarea id="week-note" class="note-input" maxlength="8000" data-note="${pad(w.number)}" placeholder="I expected… because… Changing… showed…">${esc(row.note||'')}</textarea><p class="storage-note" data-persistence>${storageOK?'Saved in this browser. Export your progress to keep a backup or move devices.':'Storage is unavailable. Export before closing this page.'}</p></section>`;}
 async function lesson(number,params,version){
  const w=weekBy(number);if(!w)throw new Error('That week does not exist. Open the course map to choose a lesson.');
@@ -224,11 +211,12 @@ function labs(params){
  mountLab($('lab-host'),id);
  $('lab-select').addEventListener('change',e=>{pendingControlFocus='lab-select';location.hash='#/labs?experiment='+e.target.value;});
 }
-function notebooks(params){
- main.innerHTML=downloadsHTML(catalog,params);
- $('download-week').addEventListener('change',e=>{pendingControlFocus='download-week';location.hash='#/downloads?week='+e.target.value;});
- main.querySelector('[data-setup-platform]')?.addEventListener('change',event=>{main.querySelectorAll('[data-platform]').forEach(block=>block.hidden=block.dataset.platform!==event.target.value);});
- enhanceArticle(routeVersion);
+function notebooks(params) {
+  mountDownloads(main, catalog, params, week => {
+    pendingControlFocus = 'download-week';
+    location.hash = '#/downloads?week=' + week;
+  });
+  enhanceArticle(routeVersion);
 }
 function download(name,body,type='application/json'){const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
 function progress(){
@@ -243,22 +231,15 @@ function progress(){
  main.querySelectorAll('[data-restore-note]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.restoreNote,row=state.conflicts[id],previous=state.weeks[row.week]?.note;if(previous&&previous!==row.note)state.conflicts[crypto.randomUUID()]={week:row.week,note:previous,createdAt:Date.now()};state.weeks[row.week]??={};state.weeks[row.week].note=row.note;delete state.conflicts[id];save();progress();}));
  savedStatus();
 }
-function library(params){
- const category=params.get('category')||'resources',folder=params.get('folder'),query=params.get('query')||'';
- const pool=catalog.documents.filter(d=>folder?d.path.startsWith(folder.replace(/\/$/,'')+'/'):category==='research'?d.path.startsWith('research/'):category==='code'?d.kind==='code':category==='maintenance'?['docs/LEARNER_REVIEW.md','docs/RELEASE_REVIEW.md','docs/INTERACTIVE_VALIDATION.md','docs/WEEK_BUNDLE_SPEC.md','docs/INDEX.md','portal/README.md'].includes(d.path):d.kind==='resource'&&!['docs/PROGRESS.md','docs/INDEX.md','study-lab/README.md','docs/WEEK_BUNDLE_SPEC.md','docs/LEARNER_REVIEW.md','docs/RELEASE_REVIEW.md','docs/INTERACTIVE_VALIDATION.md','portal/README.md'].includes(d.path));
- main.innerHTML=intro(folder?'Inspect the project.':'One library. All the supporting material.','Find notation, practical LLM lessons, primary-source dossiers and project code. The weekly lesson reader keeps the main learning sequence together.','The resource library')+`<div class="filter-row">${[['resources','Guides & practical labs'],['research','Research dossiers'],['code','Source code'],['maintenance','Course notes']].map(([k,t])=>`<a class="filter-chip" aria-current="${category===k&&!folder}" href="#/library?category=${k}">${t}</a>`).join('')}</div><label class="sr-only" for="library-query">Filter resources</label><input class="library-search" id="library-query" placeholder="Filter this collection…" value="${esc(query)}"><div class="library-grid" id="resource-results"></div>`;
- function filter(){const q=$('library-query').value.toLowerCase();const shown=pool.filter(d=>(documentTitle(d)+' '+d.path).toLowerCase().includes(q));$('resource-results').innerHTML=shown.map(d=>`<a class="resource-card" href="${d.route}"><p class="eyebrow">${d.kind==='code'?'Source · Python':d.path.startsWith('research/')?'Research dossier':d.path.startsWith('llm-lab/')?'Practical LLM lab':'Course resource'}</p><h3>${esc(documentTitle(d))}</h3><p>${d.kind==='code'?esc(d.path):`${Math.max(1,Math.round(d.words/220))} min reading · Open resource →`}</p></a>`).join('')||'<div class="empty-state"><h2>No matching resources.</h2><p>Try a shorter term or search the whole course.</p></div>';}
- $('library-query').addEventListener('input',filter);filter();
-}
 async function resource(id,version){
  const doc=await getDoc(id);
  if(version!==routeVersion)return;
  if(doc.path.startsWith('llm-lab/') && doc.kind!=='code'){
   $('breadcrumbs').textContent='LLM training lab';
-  document.title=documentTitle(doc)+' · STUDY–RL';
+  document.title=documentTitle(doc, catalog.weeks)+' · STUDY–RL';
   openLabReading(main,doc,catalog.documents,readingHTML(doc));
  }else{
-  main.innerHTML=intro(documentTitle(doc),'Follow the explanation, then return to your week to try a changed-input case.',doc.kind==='code'?'Inspect the implementation':'Supporting your learning')+readingHTML(doc);
+  main.innerHTML=intro(documentTitle(doc, catalog.weeks),'Follow the explanation, then return to your week to try a changed-input case.',doc.kind==='code'?'Inspect the implementation':'Supporting your learning')+readingHTML(doc);
  }
  reader(doc);
  enhanceArticle(version);
@@ -275,7 +256,25 @@ async function render(){
  if(!params.has('resume'))window.scrollTo(0,0);
  main.innerHTML='<div class="loading"><span class="loading-dot"></span>Opening the explanation…</div>';
  try{
-  if(page==='statistics')statistics();else if(page==='home')home();else if(page==='curriculum')curriculum(params);else if(page==='lesson')await lesson(parts[1],params,version);else if(page==='labs')labs(params);else if(page==='practice'||page==='downloads'||page==='notebooks')notebooks(params);else if(page==='start')main.innerHTML=startHTML();else if(page==='progress')progress();else if(page==='review')revision();else if(page==='library')library(params);else if(page==='asset')assetView(decodeURIComponent(parts.slice(1).join('/')));else if(page==='routes')await resource('learning-map',version);else if(page==='atlas')await resource('concept-atlas',version);else if(page==='read')await resource(decodeURIComponent(parts[1]),version);else throw new Error('That page is not part of the course.');
+  switch (page) {
+    case 'statistics': statistics(); break;
+    case 'home': home(); break;
+    case 'curriculum': curriculum(params); break;
+    case 'lesson': await lesson(parts[1],params,version); break;
+    case 'labs': labs(params); break;
+    case 'practice':
+    case 'downloads':
+    case 'notebooks': notebooks(params); break;
+    case 'start': main.innerHTML=startHTML(); break;
+    case 'progress': progress(); break;
+    case 'review': revision(); break;
+    case 'library': mountLibrary(main,catalog,params); break;
+    case 'asset': assetView(decodeURIComponent(parts.slice(1).join('/'))); break;
+    case 'routes': await resource('learning-map',version); break;
+    case 'atlas': await resource('concept-atlas',version); break;
+    case 'read': await resource(decodeURIComponent(parts[1]),version); break;
+    default: throw new Error('That page is not part of the course.');
+  }
   if(version!==routeVersion)return;
   savedStatus();applyReading(state);
   const identityParams=new URLSearchParams(params);identityParams.delete('section');identityParams.delete('resume');const identity=pathname+'?'+identityParams.toString();
@@ -313,7 +312,7 @@ async function openSearch() {
   try {
     searchRequest = fetchJSON('search.json', 'Search unavailable');
     const documents = await searchRequest;
-    search = createSearch(documents.map(doc => ({...doc, title:documentTitle(doc)})));
+    search = createSearch(documents.map(doc => ({...doc, title:documentTitle(doc, catalog.weeks)})));
     showSearch();
   } catch {
     results.innerHTML = '<p class="search-help">Search could not load. Try reopening it.</p>';

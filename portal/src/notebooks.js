@@ -53,3 +53,33 @@ export function downloadsHTML(catalog,params){
  <details class="milestone-card workbook-troubleshooting"><summary>Imports, kernels and repeatability</summary><dl class="material-guide"><dt>“No module named common” or “project”</dt><dd>Use the full bundle, extract it, and keep the weekly folder next to <code>common/</code>. A notebook-only file needs those matching folders.</dd><dt>Installed a package but cannot import it?</dt><dd>Choose the STUDY-RL kernel from the environment you installed into. Restart that kernel after installing packages.</dd><dt>Checks pass before you wrote anything?</dt><dd>Check <code>REFERENCE_MODE</code> and the function being called. Choose learner mode where offered and complete its scaffold; passing a reference demonstrates the example.</dd><dt>Results changed after rerunning?</dt><dd>Restart and run all cells in order. Hold the seed fixed while isolating one change, then compare independent runs when assessing variability.</dd></dl></details>
  </section>`;
 }
+
+export function notebookBridge(week) {
+  const folder = week.notebook.split('/')[0];
+  const number = pad(week.number);
+  return `<section class="notebook-bridge" aria-label="Local Jupyter workflow">
+    <strong>Read here. Run in local Jupyter.</strong>
+    <a class="button" href="assets/bundles/week-${number}.zip" download>Download week ${number} bundle ↓</a>
+    <details class="notebook-options">
+      <summary>Setup and other downloads</summary>
+      <p>Preview cells here, then edit and run them in Jupyter on your computer. The bundle includes the project files and shared helpers.</p>
+      <p>Extract the bundle, open the notebook in Jupyter, and run setup cells in order. Attempt each exercise before comparing with the supplied reference.</p>
+      <nav class="download-actions" aria-label="Workbook resources">
+        <a href="#/downloads?week=${week.number}">Installation & workbook instructions →</a>
+        <a href="assets/${week.notebook}" download>Notebook only (.ipynb) ↓</a>
+        <a href="${github(week.notebook)}" target="_blank" rel="noopener">Preview notebook on GitHub ↗</a>
+        <a href="${github(folder,true)}" target="_blank" rel="noopener">Project & exercises on GitHub ↗</a>
+      </nav>
+    </details>
+  </section>`;
+}
+
+export function mountDownloads(host, catalog, params, selectWeek) {
+  host.innerHTML = downloadsHTML(catalog, params);
+  host.querySelector('#download-week').addEventListener('change', event => selectWeek(event.target.value));
+  host.querySelector('[data-setup-platform]').addEventListener('change', event => {
+    for (const block of host.querySelectorAll('[data-platform]')) {
+      block.hidden = block.dataset.platform !== event.target.value;
+    }
+  });
+}

@@ -7,6 +7,9 @@ const root=path.resolve(import.meta.dirname,'../dist');
 const read=name=>JSON.parse(fs.readFileSync(path.join(root,name)));
 const catalog=read('catalog.json');
 const docs=catalog.documents.map(d=>read(`content/${d.id}.json`));
+const search=read('search.json');
+const byId=new Map(search.map(d=>[d.id,d]));
+const articleText=doc=>parseHTML('<article>'+doc.html+'</article>').document.querySelector('article').textContent;
 const routes=new Map(docs.map(d=>[d.route,d]));
 
 test('all 26 weeks have complete reading, workbook and implementation paths',()=>{
@@ -14,7 +17,7 @@ test('all 26 weeks have complete reading, workbook and implementation paths',()=
  for(const w of catalog.weeks){
   for(const view of ['guide','lecture','workbook','reading']){
    const d=docs.find(d=>d.id===w.views[view]);assert.ok(d,`${w.number} ${view}`);
-   assert.ok(d.text.length>500,`${d.path} has substantive content`);
+   assert.ok(byId.get(d.id).text.length>500 && articleText(d).length>500,`${d.path} has substantive content`);
   }
   assert.ok(w.project.length>0);
   for(const asset of [w.pdf,w.notebook])assert.ok(fs.existsSync(path.join(root,'assets',asset)));
@@ -57,13 +60,33 @@ test('all equations, local reading links, figures and downloads resolve',()=>{
 test('conversion preserves theorem targets, algorithm walkthroughs and lecture figures',()=>{
  const eight=docs.find(d=>d.path==='week-08-a2c-gae-trpo/notes.tex');
  assert.match(eight.html,/id="thm:surrbnd"/);
- assert.match(eight.text,/Conjugate-gradient solve/);
- assert.match(eight.text,/Synchronous A2C/);
- assert.match(eight.text,/does not inherit/);
+ for(const text of [articleText(eight),byId.get(eight.id).text]){
+  assert.match(text,/Conjugate-gradient solve/);
+  assert.match(text,/Synchronous A2C/);
+  assert.match(text,/does not inherit/);
+ }
  const eleven=docs.find(d=>d.path==='week-11-contextual-bandits-ope/notes.tex');
  assert.ok(eleven.html.includes('katex'));
  assert.ok(docs.filter(d=>d.kind==='lecture').reduce((n,d)=>n+(d.html.match(/<img /g)||[]).length,0)>=26);
  const reading=docs.find(d=>d.path==='week-21-reward-hacking-oversight/extended_reading.tex');
- assert.match(reading.text,/invented teaching family/);
- assert.doesNotMatch(reading.text,/held-out human evaluator/);
+ for(const text of [articleText(reading),byId.get(reading.id).text]){
+  assert.match(text,/invented teaching family/);
+  assert.doesNotMatch(text,/held-out human evaluator/);
+ }
+});
+
+test('every reader document renders independently and full text ships once in the search index',()=>{
+ assert.equal(read('release.json').documentFormat,2);
+ assert.equal(byId.size,docs.length);
+ assert.equal(search.length,docs.length);
+ for(const doc of docs){
+  const row=byId.get(doc.id);
+  assert.equal(row?.route,doc.route,doc.path);
+  if(doc.kind==='code'){
+   const source=fs.readFileSync(path.resolve(root,'../..',doc.path),'utf8');
+   assert.equal(row.text,source.replace(/\s+/g,' ').trim(),doc.path);
+  }else assert.ok(row.text.trim().length>0,doc.path);
+  assert.ok(doc.html.length>0,doc.path);
+  assert.ok(!Object.hasOwn(doc,'text'),doc.path+' duplicates the search payload');
+ }
 });

@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 // Render navigation and the teaching figure at publication time. The browser
 // gets semantic HTML and local CSS without downloading or hydrating React.
 export async function buildWorkbookShell(root, out, catalog) {
-  const stage = path.join(root, 'node_modules/.cache/study-rl-shell');
+  const stage = path.join(root, 'generated/study-rl-shell');
   fs.rmSync(stage, {recursive:true, force:true});
   await build({
     entryPoints:[path.join(root, 'src/workbook-shell.jsx')], outdir:stage,

@@ -62,10 +62,7 @@ invalid equations and unresolved source references fail the build.
 cd portal
 npm run verify
 npm test
-node tests/browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /path/to/@axe-core/playwright
-node tests/reader-browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /path/to/@axe-core/playwright
-node tests/learning-browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /path/to/@axe-core/playwright
-node tests/statistics-browser.cjs /path/to/playwright-core http://127.0.0.1:9223 /path/to/@axe-core/playwright
+npm run test:browser
 ```
 
 To check a release with current notebook receipts and a prepared snapshot,
@@ -88,12 +85,27 @@ headers. First search includes fetching and indexing the course through the
 first visible result. Subsequent queries measure synchronous input handling.
 These measurements describe the test machine and network profile.
 
-The browser suite uses an isolated context in a dedicated test browser and a
-local portal server on port 8767. It checks lesson conversion, navigation,
+The browser suite starts a temporary loopback server and launches fresh Chromium
+processes. It runs the performance checks and the five learner journeys with
+automated accessibility scans. Set `PORTAL_QA_DIR` to retain the screenshots
+and reports. The standalone benchmark and performance commands use port 8767. It checks lesson conversion, navigation,
 notebook downloads, visual controls, search, progress backups, mobile layouts
 and accessibility. Mathematical unit cases check the numerical models
 independently of the plot output. See the [current learner review](../docs/LEARNER_REVIEW.md)
 for the evidence and limits of the adversarial assessment.
+
+## Reader files
+
+Each lesson keeps its HTML, section outline and metadata in
+`content/<id>.json`. In document format 2, the plain-text field is available
+in `search.json` by matching the document ID. Tools that read the old
+`content/<id>.json` text field should use this index. The format number is in
+`release.json`. Progress exports still use schema 1.
+
+The reader keeps eight decoded documents. Earlier readings are kept as
+temporary blobs in the same tab, compressed when the browser supports gzip.
+Revisiting one does not require a connection. Closing or reloading the tab
+discards those copies. Images and interactive tools may still need the network.
 
 ## Executed notebook previews
 

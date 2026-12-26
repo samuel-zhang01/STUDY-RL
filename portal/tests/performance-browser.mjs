@@ -279,3 +279,89 @@ test('a failed search retries when reopened and does not discard the pending que
   await page.locator('.search-result').first().waitFor();
   assert.equal(await page.locator('#search-input').inputValue(), 'Bellman');
 });
+
+test('first visit puts a short practice session on screen and keeps filters and all weeks available', async t => {
+  const page = await open(t, 'review');
+  const start = page.getByRole('button', {name:'Practise Week 1', exact:true});
+  assert.equal(await start.count(), 1);
+  const rect = await start.boundingBox();
+  assert.ok(rect.y + rect.height <= page.viewportSize().height);
+  await start.click();
+  const cards = page.locator('[data-review-question]');
+  assert.equal(await cards.count(), 3);
+  assert.equal(await page.locator('[data-review-week]').inputValue(), '01');
+  assert.ok(await cards.first().locator('h3').evaluate(el => document.activeElement === el));
+  await page.locator('[data-review-filter]').selectOption('missed');
+  assert.equal(await cards.count(), 0);
+  assert.equal(await start.count(), 0);
+  await page.locator('[data-review-all]').click();
+  assert.equal(await page.locator('[data-review-week]').inputValue(), '');
+  assert.equal(await cards.count(), 6);
+  await page.locator('[data-review-page="next"]').click();
+  assert.match(await page.locator('[data-review-queue-note]').innerText(), /7–12 of 78/);
+});
+
+test('workbook keeps the weekly ZIP visible and groups setup instructions with other downloads', async t => {
+  const page = await open(t, 'lesson/09?view=workbook');
+  const setup = page.locator('.notebook-options');
+  const zip = page.locator('.notebook-bridge a[download][href$="week-09.zip"]');
+  assert.ok(await zip.isVisible());
+  assert.ok((await page.locator('.notebook-cell').first().boundingBox()).y < 690);
+  assert.ok(!await setup.locator('a[download]').isVisible());
+  await setup.locator('summary').click();
+  assert.match(await setup.innerText(), /edit and run them in Jupyter/);
+  assert.ok(await setup.locator('a[download]').isVisible());
+  assert.ok(await zip.isVisible());
+});
+
+test('table of contents replaces the old target and never resumes an old scroll position', async t => {
+  const page = await open(t, 'lesson/09?view=lecture&resume=1');
+  const href = await page.locator('.toc a').first().getAttribute('href');
+  assert.match(href, /^#\/lesson\/09\?view=lecture&section=.+/);
+  await page.goto(base + href);
+  const id = new URLSearchParams(href.split('?')[1]).get('section');
+  await page.waitForFunction(target => document.activeElement.id === target, id);
+});
+
+test('long reading sessions retain older lessons offline with a bounded decoded working set', async t => {
+  const page = await open(t, 'home');
+  const session = await page.context().newCDPSession(page);
+  async function heap() {
+    await session.send('HeapProfiler.collectGarbage');
+    return (await session.send('Runtime.getHeapUsage')).usedSize;
+  }
+  async function lecture(n) {
+    const week = String(n).padStart(2, '0');
+    await page.goto(base + '#/lesson/' + week + '?view=lecture');
+    await page.locator('.lesson-heading .eyebrow').filter({hasText:'Week ' + week + ' of 26'}).waitFor();
+    await page.locator('#article .katex').first().waitFor();
+  }
+  const start = await heap();
+  for (let week = 1; week <= 26; week++) await lecture(week);
+  await page.goto(base + '#/home');
+  await page.locator('.companion-cover').waitFor();
+  await page.waitForLoadState('networkidle');
+  const growth = await heap() - start;
+  await page.context().setOffline(true);
+  await lecture(26);
+  await lecture(1);
+  await page.goBack();
+  await page.locator('.lesson-heading .eyebrow').filter({hasText:'Week 26 of 26'}).waitFor();
+  assert.ok(growth < 13_000_000, 'Retained ' + growth + ' additional JS heap bytes');
+});
+
+test('folder filters match full paths, escape the initial query and isolate maintenance entries', async t => {
+  const page = await open(t, 'library?folder=week-09-ppo/project/&query=AGENT.py');
+  const results = page.locator('#resource-results .resource-card');
+  assert.equal(await results.count(), 1);
+  assert.match(await results.first().innerText(), /week-09-ppo\/project\/agent.py/);
+  await page.locator('#library-query').fill('');
+  assert.ok(await results.count() > 1);
+  for (const item of await results.allInnerTexts()) assert.match(item, /week-09-ppo\/project\//);
+  const query = '"><b>literal</b>';
+  await page.goto(base + '#/library?category=maintenance&query=' + encodeURIComponent(query));
+  await page.waitForFunction(value => document.querySelector('#library-query')?.value === value, query);
+  assert.equal(await page.locator('#resource-results b').count(), 0);
+  await page.locator('#library-query').fill('');
+  assert.equal(await results.count(), 5);
+});

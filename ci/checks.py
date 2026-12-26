@@ -90,6 +90,23 @@ def prepare_history(source, work, revision):
     return record
 
 
+def portal_checks(work, env):
+    # The exported tree has no Git objects. Give content preparation a local
+    # HEAD without copying Git configuration or claiming release provenance.
+    run(['git', '-c', 'user.name=Offline CI', '-c', 'user.email=ci@localhost',
+         'commit', '--quiet', '-m', 'Isolated course test snapshot'], cwd=work, timeout=30)
+    portal = work/'portal'
+    (portal/'node_modules').symlink_to('/opt/portal/node_modules', target_is_directory=True)
+    run(['python', 'scripts/execute_reference_notebooks.py', '--jobs', '1'], cwd=work, env=env)
+    run(['make', 'portal-content', 'PY=python'], cwd=work, env=env)
+    run(['npm', 'run', 'build', '--', '--prerender'], cwd=portal, env=env)
+    run(['npm', 'run', 'verify'], cwd=portal, env=env)
+    run(['npm', 'test'], cwd=portal, env=env)
+    run(['python', 'portal/scripts/check_downloads.py'], cwd=work, env=env)
+    run(['npm', 'run', 'test:browser'], cwd=portal, env=env)
+    run(['npm', 'run', 'verify'], cwd=portal, env=env)
+
+
 def main():
     mode, revision = sys.argv[1:]
     require(mode in {'cpu', 'browser', 'history'}, 'Unknown maintained mode')
@@ -165,6 +182,7 @@ def main():
         (work/'interactive/node_modules').symlink_to('/opt/ci-node/node_modules', target_is_directory=True)
         env = {**os.environ, 'RL_LAB_BROWSERS': 'chromium,firefox,webkit', 'PLAYWRIGHT_BROWSERS_PATH': '/ms-playwright'}
         run(['make', 'browser-tests', 'PY=python'], cwd=work, timeout=360, env=env)
+        portal_checks(work, env)
         print(json.dumps({'maintained_browser_engines': ['chromium', 'firefox', 'webkit'], 'original_scenarios_unchanged': True}))
     else:
         run(['make', 'secrets'], cwd=work, timeout=180)

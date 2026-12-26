@@ -163,11 +163,11 @@ await buildBrowserAssets(ROOT, OUT);
 const index=[];
 async function writeDocuments(renderDiagram) {
   for (const doc of byPath.values()) {
-    const result = await render(doc, renderDiagram);
+    const {html, toc, words, text} = await render(doc, renderDiagram);
     const {id, path:source, route, title, kind, format, pdf, download} = doc;
-    const base = {id, path:source, route, title, kind, format, words:result.words, pdf, download};
-    fs.writeFileSync(path.join(OUT, 'content', id + '.json'), JSON.stringify({...base, ...result}));
-    index.push({...base, text:result.text});
+    const base = {id, path:source, route, title, kind, format, words, pdf, download};
+    fs.writeFileSync(path.join(OUT, 'content', id + '.json'), JSON.stringify({...base, html, toc}));
+    index.push({...base, text});
   }
 }
 if (process.argv.includes('--prerender')) await withDiagramRenderer(ROOT, writeDocuments);
@@ -202,5 +202,5 @@ if(mathErrors.length||unresolved.length)process.exitCode=1;
 else {
  const finishedInputs={content:contentFingerprint(),interface:interfaceFingerprint(),notebookOutputs:outputFingerprint()};
  if(!preview&&JSON.stringify(buildInputs)!==JSON.stringify(finishedInputs))throw new Error('Publication inputs changed during the build. Finish edits and notebook execution, then prepare and build again.');
- fs.writeFileSync(path.join(OUT,'release.json'),JSON.stringify({...snapshot.source,preview,builtAt:new Date().toISOString(),notebookExecutions:{expected:docs.filter(d=>d.kind==='workbook').length,total:Object.keys(execution.notebooks).length,executed:Object.values(execution.notebooks).filter(e=>e.status==='executed').length,bounded:Object.values(execution.notebooks).filter(e=>e.execution_mode==='bounded-reference').length},fingerprints:{...finishedInputs,artifact:artifactFingerprint()}},null,2));
+ fs.writeFileSync(path.join(OUT,'release.json'),JSON.stringify({...snapshot.source,documentFormat:2,preview,builtAt:new Date().toISOString(),notebookExecutions:{expected:docs.filter(d=>d.kind==='workbook').length,total:Object.keys(execution.notebooks).length,executed:Object.values(execution.notebooks).filter(e=>e.status==='executed').length,bounded:Object.values(execution.notebooks).filter(e=>e.execution_mode==='bounded-reference').length},fingerprints:{...finishedInputs,artifact:artifactFingerprint()}},null,2));
 }

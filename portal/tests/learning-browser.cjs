@@ -1,9 +1,9 @@
 // Run against a dedicated Browser View session; no production user data is used.
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const {chromium}=require(process.argv[2]);
+const openBrowser = require('./open-browser.cjs');
 const base=process.env.PORTAL_TEST_URL||'http://127.0.0.1:8767/',out=process.env.PORTAL_QA_DIR||'/tmp/rl-next-qa';
 (async()=>{
- fs.mkdirSync(out,{recursive:true});const browser=await chromium.connectOverCDP(process.argv[3]||'http://127.0.0.1:9223');const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
+ fs.mkdirSync(out,{recursive:true});const browser=await openBrowser();const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
  const page=await context.newPage(),errors=[],failed=[],checks=[],axe=[];context.on('page',p=>{p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)failed.push(r.url());});});page.on('pageerror',e=>errors.push(e.message));
  const goto=async(p,route)=>{await p.goto(base+route);await p.waitForSelector('#main h1');assert.equal(await p.locator('.error-panel').count(),0);};
  const check=async(name,fn)=>{await fn();checks.push(name);console.log('PASS',name);};

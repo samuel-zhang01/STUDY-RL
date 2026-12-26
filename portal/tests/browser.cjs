@@ -3,12 +3,12 @@
  * Serve dist on 8767 first. Browser and axe are QA tools, not app dependencies.
  */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {chromium}=require(process.argv[2]||'playwright');
+const openBrowser = require('./open-browser.cjs');
 const base=process.env.PORTAL_TEST_URL||'http://127.0.0.1:8767/';
 const screenshots=process.env.PORTAL_QA_DIR||'/tmp/rl-round2-portal-qa';
 (async()=>{
  fs.mkdirSync(screenshots,{recursive:true});
- const b=await chromium.connectOverCDP(process.argv[3]||'http://127.0.0.1:9223');
+ const b=await openBrowser();
  const context=await b.newContext();const p=await context.newPage();
  const errors=[],failed=[],checks=[],accessibility=[];
  p.on('pageerror',e=>errors.push(e.message));
@@ -102,7 +102,9 @@ const screenshots=process.env.PORTAL_QA_DIR||'/tmp/rl-round2-portal-qa';
     assert.ok((await p.locator('.download-actions a[href*="/blob/main/"]').getAttribute('href')).endsWith(notebook.replace(/^assets\//,'')));
    }
    const received=p.waitForEvent('download');await p.locator('.download-actions a[download][href$=".zip"]').click();assert.equal((await received).suggestedFilename(),'week-26.zip');
-   await goto('lesson/09?view=workbook');assert.match(await p.locator('.notebook-bridge').innerText(),/edit and run them in Jupyter/);
+   await goto('lesson/09?view=workbook');
+   await p.locator('.notebook-options summary').click();
+   assert.match(await p.locator('.notebook-options').innerText(),/edit and run them in Jupyter/);
    await goto('practice');await p.waitForSelector('#download-week');assert.equal(await p.locator('#python-editor,#run-python').count(),0);
    assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>/pyodide|python-worker/.test(r.name))),false);
    await p.screenshot({path:path.join(screenshots,'downloads-desktop.png'),fullPage:true});

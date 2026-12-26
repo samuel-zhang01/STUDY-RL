@@ -1,9 +1,9 @@
 // Dedicated CDP test context; no real learner progress is touched.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {chromium}=require(process.argv[2]||'playwright-core');
+const openBrowser = require('./open-browser.cjs');
 const base=process.env.PORTAL_TEST_URL||'http://127.0.0.1:8767/',out=process.env.PORTAL_QA_DIR||'/tmp/studyrl-statistics-qa';
 (async()=>{
- fs.mkdirSync(out,{recursive:true});const browser=await chromium.connectOverCDP(process.argv[3]||'http://127.0.0.1:9233');const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});const page=await context.newPage(),errors=[],failed=[],checks=[],accessibility=[];
+ fs.mkdirSync(out,{recursive:true});const browser=await openBrowser();const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});const page=await context.newPage(),errors=[],failed=[],checks=[],accessibility=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)failed.push([r.status(),r.url()]);});
  async function goto(route){await page.goto(base+'#/'+route);await page.waitForSelector('#main h1');await page.waitForFunction(()=>!document.querySelector('.loading'));assert.equal(await page.locator('.error-panel').count(),0,route);}
  async function check(name,fn){await fn();checks.push(name);console.log('PASS',name);}

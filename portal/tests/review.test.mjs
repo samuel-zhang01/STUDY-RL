@@ -209,3 +209,33 @@ test('mounted questions use fresh tab state before submitting and refreshed queu
   host.querySelector('[data-review-refresh]').dispatchEvent(new window.Event('click',{bubbles:true}));
   assert.equal(host.querySelectorAll('[data-review-question]').length,1);stop();
 }));
+
+test('first practice is three Week 1 questions without recording an answer',()=>dom(({host,window})=>{
+  const changes=[];
+  const dispose=mountReview(host,{state:{quiz:{}},onChange:(...args)=>changes.push(args)});
+  const start=host.querySelector('[data-review-start]');
+  assert.ok(start);
+  start.dispatchEvent(new window.Event('click',{bubbles:true}));
+  const ids=[...host.querySelectorAll('[data-review-question]')].map(q=>q.dataset.reviewQuestion);
+  assert.deepEqual(ids,questionsForWeek(1).map(q=>q.id).sort());
+  assert.deepEqual(changes,[]);
+  dispose();
+}));
+
+test('learners with a scheduled question get the caught-up state, not onboarding',()=>dom(({host})=>{
+  const q=questionsForWeek(1)[0];
+  const quiz={[q.id]:recordAnswer(q.id,q.correctIndex,'confident')};
+  const dispose=mountReview(host,{state:{quiz}});
+  assert.equal(host.querySelector('[data-review-start]'),null);
+  assert.match(host.querySelector('.review-empty h2').textContent,/caught up/i);
+  assert.ok(host.querySelector('[data-review-all]'));
+  dispose();
+}));
+
+test('refreshing an untouched queue still offers a first session, not a completion message',()=>dom(({host,window})=>{
+  const dispose=mountReview(host,{state:{quiz:{}}});
+  host.querySelector('[data-review-refresh]').dispatchEvent(new window.Event('click',{bubbles:true}));
+  assert.ok(host.querySelector('[data-review-start]'));
+  assert.doesNotMatch(host.textContent,/caught up/i);
+  dispose();
+}));
