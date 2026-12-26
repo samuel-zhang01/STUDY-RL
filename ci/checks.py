@@ -101,6 +101,7 @@ def portal_checks(work, env):
     run(['make', 'portal-content', 'PY=python'], cwd=work, env=env)
     run(['npm', 'run', 'build', '--', '--prerender'], cwd=portal, env=env)
     run(['npm', 'run', 'verify'], cwd=portal, env=env)
+    run(['npx', '--no-install', 'astryx', 'doctor', '--built', 'dist'], cwd=portal, env=env)
     run(['npm', 'test'], cwd=portal, env=env)
     run(['python', 'portal/scripts/check_downloads.py'], cwd=work, env=env)
     run(['npm', 'run', 'test:browser'], cwd=portal, env=env)
