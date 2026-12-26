@@ -33,7 +33,12 @@ export async function buildWorkbookShell(root, out) {
   let html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8');
   const trace = JSON.parse(fs.readFileSync(path.join(out, 'assets/llm-lab/results/rloo_training.json')));
   const group = trace.groups.find(g => g.round === 2 && g.id === 'add-05-11');
-  for (const [key, markup] of Object.entries({...shellMarkup(group), ...buildWorkbookIcons(root, out)})) {
+  const slots = {
+    ...shellMarkup(group),
+    ...buildWorkbookIcons(root, out),
+    catalog:'<link rel="preload" href="catalog.json" as="fetch" crossorigin>',
+  };
+  for (const [key, markup] of Object.entries(slots)) {
     html = html.replaceAll('<!--workbook:'+key+'-->', markup);
   }
   // Keep the original cascade with the HTML, including during rollback.
