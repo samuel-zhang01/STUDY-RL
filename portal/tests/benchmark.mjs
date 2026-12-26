@@ -12,7 +12,9 @@ assert.ok(bases.length && Number.isInteger(runs) && runs > 0, 'Supply a server U
 const routes = [
   ['home', '#main h1'],
   ['lesson/09?view=lecture', '#article .katex-display'],
-  ['lesson/09?view=guide', '#article .mermaid svg'],
+  // Mermaid inserts an empty SVG before it fetches the layout engine.
+  // Both readers enable zoom once the finished diagram is in the article.
+  ['lesson/09?view=guide', '#article .mermaid + .figure-zoom'],
   ['labs?experiment=bandits', '[data-chart="1"] svg'],
 ];
 
